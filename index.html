@@ -1,19 +1,80 @@
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta content="width=device-width, initial-scale=1.0" name="viewport">
-<title>Sistema de Feedback Operacional</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feedback Operacional</title>
 <link href="https://fonts.googleapis.com" rel="preconnect">
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
+/* ────────── LOCK SCREEN ────────── */
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#ECEFEA;font-family:'Inter',system-ui,sans-serif;}
+
+#lock-screen{
+  position:fixed;inset:0;z-index:99999;
+  background:#ECEFEA;
+  background-image:
+    radial-gradient(900px 500px at 110% -10%,rgba(168,112,30,.08),transparent 60%),
+    radial-gradient(700px 400px at -10% 10%,rgba(12,37,64,.07),transparent 55%),
+    linear-gradient(180deg,#ECEFEA 0%,#E3E7E1 100%);
+  display:flex;align-items:center;justify-content:center;
+}
+#lock-screen.gone{display:none!important;}
+
+.lock-box{
+  background:#fff;border:1px solid #C8CFC6;border-radius:18px;
+  padding:44px 40px 36px;width:100%;max-width:360px;
+  box-shadow:0 12px 40px -8px rgba(12,37,64,.16);
+  display:flex;flex-direction:column;align-items:center;
+}
+.lock-logo{
+  height:50px;padding:6px 14px;border-radius:10px;
+  background:#fff;border:1px solid #AEB6AB;
+  box-shadow:0 4px 14px -4px rgba(12,37,64,.12);
+  margin-bottom:28px;display:flex;align-items:center;
+}
+.lock-logo img{height:100%;width:auto;display:block;object-fit:contain;}
+.lock-title{
+  font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;
+  color:#0C2540;letter-spacing:-.02em;margin-bottom:6px;text-align:center;
+}
+.lock-sub{font-size:13.5px;color:#5A6878;font-weight:500;margin-bottom:28px;text-align:center;}
+.lock-input-wrap{position:relative;width:100%;margin-bottom:14px;}
+.lock-input{
+  width:100%;border:1.5px solid #AEB6AB;border-radius:10px;
+  padding:14px 48px 14px 16px;font-size:22px;color:#0F1A26;
+  font-family:'JetBrains Mono',monospace;font-weight:700;
+  background:#fff;outline:none;letter-spacing:.18em;
+  transition:border-color .15s,box-shadow .15s;
+}
+.lock-input:focus{border-color:#0C2540;box-shadow:0 0 0 3px rgba(12,37,64,.13);}
+.lock-input.err{border-color:#8A2D26!important;box-shadow:0 0 0 3px rgba(138,45,38,.15)!important;animation:shake .35s ease;}
+.lock-eye{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;cursor:pointer;color:#5A6878;font-size:18px;
+  padding:4px;line-height:1;transition:color .15s;
+}
+.lock-eye:hover{color:#0C2540;}
+.lock-btn{
+  width:100%;padding:14px;background:#0C2540;color:#fff;
+  border:none;border-radius:10px;font-size:15.5px;font-weight:700;
+  font-family:'Inter',sans-serif;cursor:pointer;
+  box-shadow:0 4px 16px rgba(12,37,64,.22);transition:background .18s,transform .08s;
+}
+.lock-btn:hover{background:#1A3A60;transform:translateY(-1px);}
+.lock-btn:active{transform:translateY(0) scale(.985);}
+.lock-errmsg{font-size:13px;color:#8A2D26;font-weight:700;margin-top:12px;text-align:center;min-height:18px;}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-7px);}40%{transform:translateX(7px);}60%{transform:translateX(-5px);}80%{transform:translateX(4px);}}}
+
+/* ────────── APP ────────── */
 .fb-root, .fb-root *{ color-scheme: light !important; }
 .fb-root{
   --fb-bg:#ECEFEA;
   --fb-bg2:#E3E7E1;
   --fb-surface:#FFFFFF;
   --fb-ink:#0F1A26;
-  --fb-ink2:#1E2A38;
   --fb-muted:#3E4B5C;
   --fb-muted2:#5A6878;
   --fb-primary:#0C2540;
@@ -27,437 +88,210 @@
   --fb-success-soft:#D5EBDE;
   --fb-danger:#8A2D26;
   --fb-danger-soft:#F1D5D1;
-
-  display:block !important;
-  background:var(--fb-bg) !important;
-  color:var(--fb-ink) !important;
-  font-family:'Inter',system-ui,-apple-system,sans-serif !important;
-  font-size:16px !important;
-  line-height:1.6 !important;
-  letter-spacing:-0.008em !important;
-  -webkit-font-smoothing:antialiased !important;
-  min-height:100vh;
-  padding:28px 20px 60px !important;
-  border-radius:0 !important;
-  margin:0 !important;
-  position:relative !important;
-  isolation:isolate;
-  box-sizing:border-box !important;
+  display:block!important;background:var(--fb-bg)!important;color:var(--fb-ink)!important;
+  font-family:'Inter',system-ui,sans-serif!important;font-size:16px!important;line-height:1.6!important;
+  letter-spacing:-.008em!important;-webkit-font-smoothing:antialiased!important;
+  min-height:100vh;padding:28px 20px 60px!important;box-sizing:border-box!important;
   background-image:
-    radial-gradient(900px 500px at 110% -10%, rgba(168,112,30,.08), transparent 60%),
-    radial-gradient(700px 400px at -10% 10%, rgba(12,37,64,.07), transparent 55%),
-    linear-gradient(180deg, var(--fb-bg) 0%, var(--fb-bg2) 100%) !important;
+    radial-gradient(900px 500px at 110% -10%,rgba(168,112,30,.08),transparent 60%),
+    radial-gradient(700px 400px at -10% 10%,rgba(12,37,64,.07),transparent 55%),
+    linear-gradient(180deg,var(--fb-bg) 0%,var(--fb-bg2) 100%)!important;
 }
-.fb-root *, .fb-root *::before, .fb-root *::after{ box-sizing:border-box !important; }
-.fb-root h1,.fb-root h2,.fb-root h3{
-  font-family:'Space Grotesk',sans-serif !important;
-  margin:0 !important; letter-spacing:-0.02em !important;
-  color:var(--fb-primary) !important;
-}
-.fb-root .mono{font-family:'JetBrains Mono',monospace !important;}
-.fb-app{max-width:1080px; margin:0 auto; position:relative;}
-
-.fb-header{
-  display:flex !important; align-items:center !important; justify-content:space-between !important;
-  padding-bottom:22px !important; margin-bottom:26px !important;
-  border-bottom:1px solid var(--fb-border2) !important;
-  position:relative !important;
-}
-.fb-header::after{
-  content:"" !important; position:absolute !important; left:0 !important; right:0 !important; bottom:-1px !important; height:2px !important;
-  background:linear-gradient(90deg, var(--fb-primary) 0%, var(--fb-primary) 18%, var(--fb-accent) 18%, var(--fb-accent) 20%, transparent 20%) !important;
-}
-.fb-brand{display:flex !important; align-items:center !important; gap:16px !important;}
-.fb-stamp{
-  width:50px !important; height:50px !important; border-radius:10px !important;
-  background:linear-gradient(135deg, var(--fb-primary) 0%, var(--fb-primary2) 100%) !important;
-  color:#fff !important; display:flex !important; align-items:center !important; justify-content:center !important;
-  font-family:'Space Grotesk',sans-serif !important; font-weight:700 !important; font-size:17px !important; letter-spacing:1px !important;
-  box-shadow:0 6px 20px -4px rgba(12,37,64,.3), inset 0 1px 0 rgba(255,255,255,.15) !important;
-  position:relative !important; flex-shrink:0 !important;
-}
-.fb-stamp::before{
-  content:"" !important; position:absolute !important; inset:-3px !important; border-radius:13px !important;
-  border:1px dashed rgba(168,112,30,.55) !important;
-}
-.fb-logo-box{
-  width:auto !important; height:56px !important; border-radius:10px !important;
-  background:#FFFFFF !important; display:flex !important; align-items:center !important; justify-content:center !important;
-  padding:6px 12px !important; box-shadow:0 6px 20px -4px rgba(12,37,64,.18), inset 0 1px 0 rgba(255,255,255,.4) !important;
-  border:1px solid var(--fb-border2) !important; flex-shrink:0 !important;
-}
-.fb-logo-img{height:100% !important; width:auto !important; display:block !important; object-fit:contain !important;}
-@media(max-width:680px){ .fb-logo-box{height:44px !important; padding:4px 8px !important;} }
-.fb-brand h1{font-size:26px !important; color:var(--fb-primary) !important; line-height:1.1 !important; font-weight:700 !important;}
-.fb-brand .sub{font-size:14px !important; color:var(--fb-muted) !important; margin-top:4px !important; font-weight:500 !important;}
-.fb-meta-wrap{display:flex !important; align-items:center !important; gap:10px !important;}
-.fb-meta{
-  font-family:'JetBrains Mono',monospace !important; font-size:12px !important; color:var(--fb-muted2) !important;
-  text-transform:uppercase !important; letter-spacing:.12em !important; font-weight:700 !important;
-  padding:8px 14px !important; border:1px solid var(--fb-border2) !important; border-radius:6px !important;
-  background:#FFFFFF !important;
-}
-.fb-sync-dot{width:9px !important; height:9px !important; border-radius:50% !important; display:inline-block !important; margin-right:7px !important; background:var(--fb-muted2) !important;}
-.fb-sync-dot.ok{background:var(--fb-success) !important;}
-.fb-sync-dot.err{background:var(--fb-danger) !important;}
-.fb-sync-dot.busy{background:var(--fb-accent) !important; animation:fb-pulse 1s infinite !important;}
-.fb-refresh-btn{
-  border:1px solid var(--fb-border2) !important; background:#FFFFFF !important; color:var(--fb-primary) !important;
-  border-radius:6px !important; padding:8px 12px !important; font-size:13px !important; font-weight:700 !important; cursor:pointer !important;
-  font-family:'Inter',sans-serif !important; transition:all .15s !important;
-}
-.fb-refresh-btn:hover{background:rgba(12,37,64,.06) !important;}
-@media(max-width:680px){ .fb-meta{display:none !important;} .fb-brand h1{font-size:22px !important;} }
-
-.fb-tabs{display:flex !important; gap:4px !important; margin-bottom:24px !important; flex-wrap:wrap !important; padding:6px !important; background:#FFFFFF !important; border:1px solid var(--fb-border) !important; border-radius:999px !important; width:fit-content !important; max-width:100% !important; box-shadow:0 2px 6px rgba(12,37,64,.06) !important;}
-.fb-tab{
-  padding:10px 20px !important; border-radius:999px !important; border:none !important;
-  background:transparent !important; color:var(--fb-muted) !important; font-size:15px !important; font-weight:700 !important;
-  cursor:pointer !important; transition:all .18s ease !important; font-family:'Inter',sans-serif !important;
-  display:inline-flex !important; align-items:center !important; gap:6px !important;
-}
-.fb-tab:hover{color:var(--fb-primary) !important; background:rgba(12,37,64,.05) !important;}
-.fb-tab.active{background:var(--fb-primary) !important; color:#FFFFFF !important; box-shadow:0 4px 12px rgba(12,37,64,.25) !important;}
-.fb-count{
-  background:var(--fb-accent-soft) !important; color:var(--fb-accent) !important; font-size:11.5px !important; font-weight:700 !important;
-  padding:2px 9px !important; border-radius:999px !important; font-family:'JetBrains Mono',monospace !important;
-  min-width:24px !important; text-align:center !important; display:inline-block !important;
-}
-.fb-tab.active .fb-count{background:rgba(255,255,255,.22) !important; color:#FFFFFF !important;}
-@media(max-width:680px){ .fb-tabs{width:100% !important; border-radius:14px !important; padding:5px !important;} .fb-tab{font-size:13.5px !important; padding:8px 14px !important;} }
-
-.fb-panel{display:none !important;}
-.fb-panel.active{display:block !important; animation:fb-fade .28s cubic-bezier(.2,.7,.3,1) !important;}
-@keyframes fb-fade{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
-@keyframes fb-pop{0%{transform:scale(.88); opacity:0;} 60%{transform:scale(1.04);} 100%{transform:scale(1); opacity:1;}}
-@keyframes fb-pulse{0%,100%{box-shadow:0 0 0 0 rgba(138,45,38,.4);} 50%{box-shadow:0 0 0 6px rgba(138,45,38,0);}}
-
-.fb-card{
-  background:var(--fb-surface) !important; color:var(--fb-ink) !important;
-  border:1px solid var(--fb-border) !important; border-radius:14px !important;
-  padding:24px 26px !important; margin-bottom:18px !important; box-shadow:0 2px 6px rgba(12,37,64,.06) !important;
-}
-.fb-card h3{
-  font-size:18px !important; color:var(--fb-primary) !important; margin-bottom:18px !important;
-  display:flex !important; align-items:center !important; gap:10px !important; font-weight:700 !important;
-}
-.fb-card h3::before{
-  content:"" !important; width:4px !important; height:20px !important; background:var(--fb-accent) !important; border-radius:2px !important;
-}
-
-.fb-root label{display:block !important; font-size:12px !important; font-weight:700 !important; color:var(--fb-muted) !important; margin-bottom:7px !important; text-transform:uppercase !important; letter-spacing:.08em !important;}
-.fb-root select, .fb-root input[type=text], .fb-root input[type=date], .fb-root input[type=number], .fb-root textarea{
-  width:100% !important; border:1px solid var(--fb-border2) !important; border-radius:8px !important; padding:12px 14px !important;
-  font-family:'Inter',sans-serif !important; font-size:15.5px !important; color:var(--fb-ink) !important; background:#FFFFFF !important;
-  margin-bottom:14px !important; transition:border-color .15s, box-shadow .15s !important;
-}
-.fb-root select:focus, .fb-root input:focus, .fb-root textarea:focus{outline:none !important; border-color:var(--fb-primary) !important; box-shadow:0 0 0 3px rgba(12,37,64,.15) !important;}
-.fb-root textarea{resize:vertical !important; min-height:78px !important; line-height:1.55 !important;}
-.fb-root ::placeholder{color:var(--fb-muted2) !important; opacity:.7 !important;}
-.fb-grid2{display:grid !important; grid-template-columns:1fr 1fr !important; gap:18px !important;}
-@media (max-width:680px){ .fb-grid2{grid-template-columns:1fr !important;} }
-
-.fb-btn{
-  display:inline-flex !important; align-items:center !important; gap:8px !important; border:none !important; border-radius:9px !important;
-  padding:12px 22px !important; font-size:15px !important; font-weight:700 !important; cursor:pointer !important; font-family:'Inter',sans-serif !important;
-  transition:transform .08s ease, background .18s ease, box-shadow .18s ease !important;
-  letter-spacing:-0.005em !important;
-}
-.fb-btn:hover{transform:translateY(-1px) !important;}
-.fb-btn:active{transform:translateY(0) scale(0.985) !important;}
-.fb-btn-primary{background:var(--fb-primary) !important; color:#FFFFFF !important; box-shadow:0 4px 12px rgba(12,37,64,.25) !important;}
-.fb-btn-primary:hover{background:var(--fb-primary2) !important;}
-.fb-btn-primary:disabled{opacity:.6 !important; cursor:not-allowed !important; transform:none !important;}
-.fb-btn-accent{background:var(--fb-accent) !important; color:#FFFFFF !important; box-shadow:0 4px 12px rgba(168,112,30,.25) !important;}
-.fb-btn-accent:hover{background:var(--fb-accent2) !important;}
-.fb-btn-ghost{background:transparent !important; color:var(--fb-primary) !important; border:1px solid var(--fb-border2) !important;}
-.fb-btn-ghost:hover{border-color:var(--fb-primary) !important; background:rgba(12,37,64,.04) !important;}
-.fb-btn-danger{background:var(--fb-danger-soft) !important; color:var(--fb-danger) !important;}
-.fb-btn-danger:hover{background:var(--fb-danger) !important; color:#FFFFFF !important;}
-.fb-btn-sm{padding:8px 16px !important; font-size:13px !important;}
-
-.fb-qblock{border-top:1px dashed var(--fb-border) !important; padding-top:20px !important; margin-top:20px !important;}
-.fb-qblock:first-of-type{border-top:none !important; margin-top:0 !important; padding-top:0 !important;}
-.fb-qtitle{
-  font-family:'Space Grotesk',sans-serif !important; font-weight:600 !important; font-size:16px !important; color:var(--fb-primary) !important;
-  margin-bottom:14px !important; display:flex !important; align-items:center !important; gap:11px !important;
-}
-.fb-qtitle .idx{
-  width:28px !important; height:28px !important; border-radius:7px !important; background:var(--fb-accent-soft) !important; color:var(--fb-accent) !important;
-  display:flex !important; align-items:center !important; justify-content:center !important; font-size:12.5px !important; font-weight:700 !important; flex-shrink:0 !important;
-  font-family:'JetBrains Mono',monospace !important;
-}
-.fb-alabel{font-size:11.5px !important; color:var(--fb-muted) !important; margin-bottom:6px !important; font-weight:700 !important; text-transform:uppercase !important; letter-spacing:.06em !important;}
-
-.fb-colab-grid{display:grid !important; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)) !important; gap:12px !important;}
-.fb-colab-card{
-  background:var(--fb-surface) !important; border:1px solid var(--fb-border) !important; border-radius:10px !important;
-  padding:14px 16px !important; display:flex !important; align-items:center !important; gap:13px !important; position:relative !important;
-  border-left:4px solid var(--fb-primary) !important; box-shadow:0 1px 3px rgba(12,37,64,.08) !important;
-  transition:box-shadow .2s ease, transform .2s ease, border-color .2s ease !important;
-}
-.fb-colab-card:hover{box-shadow:0 6px 18px rgba(12,37,64,.12) !important; transform:translateY(-2px) !important; border-left-color:var(--fb-accent) !important;}
-.fb-avatar{
-  width:44px !important; height:44px !important; border-radius:50% !important;
-  background:linear-gradient(135deg, var(--fb-primary) 0%, var(--fb-primary2) 100%) !important;
-  color:#FFFFFF !important; display:flex !important; align-items:center !important; justify-content:center !important;
-  font-weight:700 !important; font-size:13.5px !important; flex-shrink:0 !important;
-}
-.fb-colab-name{font-size:15px !important; font-weight:700 !important; line-height:1.3 !important; color:var(--fb-ink) !important;}
-.fb-colab-remove{
-  margin-left:auto !important; background:none !important; border:none !important; color:var(--fb-muted2) !important; cursor:pointer !important; font-size:16px !important;
-  padding:6px 10px !important; border-radius:6px !important; transition:all .15s !important;
-}
-.fb-colab-remove:hover{background:var(--fb-danger-soft) !important; color:var(--fb-danger) !important;}
-.fb-add-row{display:flex !important; gap:12px !important; margin-bottom:22px !important;}
-.fb-add-row input{margin-bottom:0 !important; flex:1 !important;}
-
-.fb-fb-item{
-  background:var(--fb-surface) !important; border:1px solid var(--fb-border) !important; border-radius:14px !important;
-  margin-bottom:12px !important; overflow:hidden !important; box-shadow:0 1px 3px rgba(12,37,64,.08) !important;
-  transition:box-shadow .2s ease !important;
-}
-.fb-fb-item:hover{box-shadow:0 6px 18px rgba(12,37,64,.12) !important;}
-.fb-fb-head{padding:16px 22px !important; display:flex !important; align-items:center !important; gap:12px !important; cursor:pointer !important;}
-.fb-fb-head-left{flex:1 !important; min-width:0 !important;}
-.fb-fb-head .name{font-weight:700 !important; font-size:16px !important; color:var(--fb-primary) !important; display:flex !important; align-items:center !important; gap:10px !important; flex-wrap:wrap !important;}
-.fb-fb-head .meta{font-size:13.5px !important; color:var(--fb-muted) !important; margin-top:4px !important; font-weight:500 !important;}
-.fb-fb-head .chevron{color:var(--fb-muted) !important; transition:transform .2s ease !important; font-size:16px !important;}
-.fb-fb-item.open .chevron{transform:rotate(180deg) !important;}
-.fb-fb-body{display:none !important; padding:4px 22px 22px !important; border-top:1px solid var(--fb-border) !important;}
-.fb-fb-item.open .fb-fb-body{display:block !important; animation:fb-fade .22s ease !important;}
-.fb-fb-qa{margin-top:18px !important;}
-.fb-fb-qa:first-child{margin-top:14px !important;}
-.fb-fb-qa .q{font-weight:700 !important; font-size:14.5px !important; color:var(--fb-primary) !important; margin-bottom:9px !important; display:flex !important; align-items:center !important; gap:8px !important; flex-wrap:wrap !important;}
-.fb-fb-qa .a-row{display:grid !important; grid-template-columns:1fr 1fr !important; gap:12px !important;}
-@media (max-width:680px){ .fb-fb-qa .a-row{grid-template-columns:1fr !important;} }
-.fb-abox{background:var(--fb-bg) !important; color:var(--fb-ink) !important; border-radius:8px !important; padding:12px 14px !important; font-size:14.5px !important; line-height:1.55 !important;}
-.fb-abox .lab{font-size:11px !important; text-transform:uppercase !important; font-weight:700 !important; color:var(--fb-muted) !important; margin-bottom:6px !important; letter-spacing:.08em !important;}
-.fb-abox.colab-a{border-left:3px solid var(--fb-accent) !important;}
-.fb-abox.aval-a{border-left:3px solid var(--fb-primary) !important;}
-
-.fb-filter-row{display:flex !important; gap:12px !important; margin-bottom:18px !important; align-items:center !important; flex-wrap:wrap !important;}
-.fb-filter-row select{margin-bottom:0 !important; max-width:300px !important;}
-.fb-empty{color:var(--fb-muted) !important; font-size:15.5px !important; padding:36px !important; text-align:center !important; font-weight:600 !important;}
-
-.fb-toast{
-  position:fixed !important; bottom:28px !important; left:50% !important; transform:translateX(-50%) translateY(24px) !important;
-  background:var(--fb-primary) !important; color:#FFFFFF !important; padding:14px 28px !important; border-radius:10px !important; font-size:15px !important;
-  opacity:0 !important; pointer-events:none !important; transition:all .28s cubic-bezier(.2,.8,.3,1) !important; z-index:10000 !important; font-weight:700 !important;
-  box-shadow:0 18px 40px -12px rgba(12,37,64,.45) !important;
-  border:1px solid rgba(255,255,255,.12) !important; font-family:'Inter',sans-serif !important;
-  max-width:90vw !important;
-}
-.fb-toast.show{opacity:1 !important; transform:translateX(-50%) translateY(0) !important;}
-.fb-toast .icon{display:inline-block !important; margin-right:8px !important;}
-.fb-toast.err{background:var(--fb-danger) !important;}
-
-.fb-nota-select{max-width:160px !important; margin-bottom:0 !important;}
-.fb-nota{
-  display:inline-flex !important; align-items:center !important; gap:4px !important; color:#FFFFFF !important;
-  font-size:12px !important; font-weight:700 !important; padding:3px 11px !important; border-radius:999px !important;
-  font-family:'JetBrains Mono',monospace !important;
-}
-.fb-nota.low{background:var(--fb-danger) !important;}
-.fb-nota.mid{background:var(--fb-accent) !important;}
-.fb-nota.high{background:var(--fb-success) !important;}
-
-.fb-stats{display:grid !important; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)) !important; gap:12px !important; margin-bottom:18px !important;}
-.fb-stat{background:var(--fb-surface) !important; color:var(--fb-ink) !important; border:1px solid var(--fb-border) !important; border-radius:10px !important; padding:18px 20px !important; box-shadow:0 1px 3px rgba(12,37,64,.08) !important; position:relative !important; overflow:hidden !important;}
-.fb-stat::before{content:"" !important; position:absolute !important; top:0 !important; left:0 !important; width:4px !important; height:100% !important; background:var(--fb-accent) !important;}
-.fb-stat .val{font-family:'Space Grotesk',sans-serif !important; font-size:32px !important; font-weight:700 !important; color:var(--fb-primary) !important; line-height:1 !important; letter-spacing:-0.03em !important;}
-.fb-stat .lab{font-size:11.5px !important; color:var(--fb-muted) !important; text-transform:uppercase !important; letter-spacing:.1em !important; margin-top:10px !important; font-weight:700 !important;}
-.fb-trend-up{color:var(--fb-success) !important;}
-.fb-trend-down{color:var(--fb-danger) !important;}
-.fb-trend-flat{color:var(--fb-muted) !important;}
-
-.fb-bar-row{display:flex !important; align-items:center !important; gap:14px !important; margin-bottom:12px !important;}
-.fb-bar-row:last-child{margin-bottom:0 !important;}
-.fb-bar-label{width:220px !important; font-size:14px !important; font-weight:600 !important; color:var(--fb-ink) !important; flex-shrink:0 !important; overflow:hidden !important; text-overflow:ellipsis !important; white-space:nowrap !important;}
-@media(max-width:680px){.fb-bar-label{width:120px !important; font-size:13px !important;}}
-.fb-bar-track{flex:1 !important; height:28px !important; background:var(--fb-bg) !important; border-radius:6px !important; overflow:hidden !important; position:relative !important; border:1px solid var(--fb-border) !important;}
-.fb-bar-fill{height:100% !important; background:linear-gradient(90deg, var(--fb-primary) 0%, var(--fb-primary2) 100%) !important; border-radius:5px !important; transition:width .7s cubic-bezier(.2,.8,.3,1) !important; position:relative !important;}
-.fb-bar-fill::after{content:"" !important; position:absolute !important; top:0 !important; left:0 !important; right:0 !important; height:40% !important; background:linear-gradient(180deg, rgba(255,255,255,.18), transparent) !important;}
-.fb-bar-val{width:44px !important; text-align:right !important; font-size:15px !important; font-weight:700 !important; color:var(--fb-primary) !important; font-family:'JetBrains Mono',monospace !important;}
-
-.fb-rank-row{display:flex !important; align-items:center !important; gap:12px !important; padding:12px 4px !important; border-bottom:1px solid var(--fb-border) !important;}
-.fb-rank-row:last-child{border-bottom:none !important;}
-.fb-rank-row:hover{background:rgba(12,37,64,.03) !important;}
-.fb-rank-num{
-  width:28px !important; height:28px !important; border-radius:7px !important; background:var(--fb-bg) !important; color:var(--fb-muted) !important;
-  display:flex !important; align-items:center !important; justify-content:center !important; font-size:12px !important; font-weight:700 !important; flex-shrink:0 !important;
-  font-family:'JetBrains Mono',monospace !important; border:1px solid var(--fb-border) !important;
-}
-.fb-rank-row:nth-child(1) .fb-rank-num{background:var(--fb-accent-soft) !important; color:var(--fb-accent) !important; border-color:var(--fb-accent) !important;}
-.fb-rank-name{flex:1 !important; font-size:15px !important; font-weight:700 !important; color:var(--fb-ink) !important;}
-.fb-rank-count{font-size:12.5px !important; color:var(--fb-muted) !important; font-family:'JetBrains Mono',monospace !important; font-weight:600 !important;}
-
-.fb-rec-row{display:flex !important; align-items:center !important; gap:12px !important; padding:12px 4px !important; border-bottom:1px solid var(--fb-border) !important; font-size:14.5px !important;}
-.fb-rec-row:last-child{border-bottom:none !important;}
-.fb-rec-row:hover{background:rgba(12,37,64,.03) !important;}
-.fb-rec-row .rname{font-weight:700 !important; flex:1 !important; color:var(--fb-ink) !important;}
-.fb-rec-row .rdate{color:var(--fb-muted) !important; font-size:12.5px !important; font-family:'JetBrains Mono',monospace !important; font-weight:600 !important;}
-
-.fb-venc-banner{
-  background:linear-gradient(135deg, var(--fb-danger-soft) 0%, #FAEEE9 100%) !important;
-  color:var(--fb-danger) !important; border-radius:14px !important; padding:18px 22px !important;
-  margin-bottom:18px !important; font-weight:700 !important; font-size:15.5px !important;
-  border:1px solid rgba(138,45,38,.2) !important;
-}
-.fb-venc-banner.ok{
-  background:linear-gradient(135deg, var(--fb-success-soft) 0%, #EAF5EE 100%) !important;
-  color:var(--fb-success) !important; border-color:rgba(24,96,63,.2) !important;
-}
-.fb-venc-row{display:flex !important; align-items:center !important; gap:12px !important; padding:13px 4px !important; border-bottom:1px solid var(--fb-border) !important;}
-.fb-venc-row:last-child{border-bottom:none !important;}
-.fb-venc-row:hover{background:rgba(12,37,64,.03) !important;}
-.fb-venc-row .vname{flex:1 !important; font-size:15px !important; font-weight:700 !important; color:var(--fb-ink) !important;}
-.fb-venc-row .vlast{font-size:13px !important; color:var(--fb-muted) !important; min-width:140px !important; font-family:'JetBrains Mono',monospace !important; font-weight:600 !important;}
-.fb-vbadge{padding:5px 14px !important; border-radius:999px !important; font-size:12.5px !important; font-weight:700 !important; white-space:nowrap !important;}
-.fb-vbadge.vencido{background:var(--fb-danger-soft) !important; color:var(--fb-danger) !important; animation:fb-pulse 2s infinite !important;}
-.fb-vbadge.nunca{background:#DDE0DB !important; color:#2B3947 !important;}
-.fb-vbadge.alerta{background:var(--fb-accent-soft) !important; color:var(--fb-accent) !important;}
-.fb-vbadge.ok{background:var(--fb-success-soft) !important; color:var(--fb-success) !important;}
-.fb-vconfig{display:flex !important; align-items:center !important; gap:12px !important; flex-wrap:wrap !important;}
-.fb-vconfig input{max-width:90px !important; margin-bottom:0 !important; text-align:center !important; font-weight:700 !important; font-size:16px !important; font-family:'JetBrains Mono',monospace !important;}
-.fb-vconfig span{font-size:15px !important; font-weight:600 !important; color:var(--fb-ink) !important;}
-
-.fb-evo-row{display:flex !important; align-items:center !important; gap:12px !important; margin-bottom:8px !important;}
-.fb-evo-row:last-child{margin-bottom:0 !important;}
-.fb-evo-date{width:90px !important; font-size:12.5px !important; color:var(--fb-muted) !important; flex-shrink:0 !important; font-family:'JetBrains Mono',monospace !important; font-weight:600 !important;}
-.fb-evo-track{flex:1 !important; height:24px !important; background:var(--fb-bg) !important; border-radius:5px !important; overflow:hidden !important; border:1px solid var(--fb-border) !important;}
-.fb-evo-fill{height:100% !important; border-radius:4px !important; transition:width .6s cubic-bezier(.2,.8,.3,1) !important; background:linear-gradient(90deg, var(--fb-primary) 0%, var(--fb-primary2) 100%) !important; position:relative !important;}
-.fb-evo-fill::after{content:"" !important; position:absolute !important; top:0 !important; left:0 !important; right:0 !important; height:40% !important; background:linear-gradient(180deg, rgba(255,255,255,.18), transparent) !important;}
-.fb-evo-fill.last{background:linear-gradient(90deg, var(--fb-accent) 0%, var(--fb-accent2) 100%) !important;}
-.fb-evo-val{width:40px !important; text-align:right !important; font-size:15px !important; font-weight:700 !important; color:var(--fb-primary) !important; font-family:'JetBrains Mono',monospace !important;}
-
-.fb-modal-bg{
-  position:fixed !important; inset:0 !important; background:rgba(15,26,38,.65) !important; backdrop-filter:blur(4px) !important;
-  display:none !important; align-items:center !important; justify-content:center !important; z-index:20000 !important; padding:20px !important;
-}
-.fb-modal-bg.show{display:flex !important; animation:fb-fade .2s ease !important;}
-.fb-modal{
-  background:var(--fb-surface) !important; color:var(--fb-ink) !important; border-radius:14px !important; padding:28px !important;
-  width:100% !important; max-width:440px !important; box-shadow:0 18px 40px -12px rgba(15,26,38,.4) !important;
-  animation:fb-pop .26s cubic-bezier(.2,.8,.3,1) !important;
-  border-top:3px solid var(--fb-accent) !important;
-}
-.fb-modal h3{font-size:20px !important; color:var(--fb-primary) !important; margin-bottom:6px !important;}
-.fb-modal h3::before{display:none !important;}
-.fb-modal p{font-size:14px !important; color:var(--fb-muted) !important; margin-bottom:18px !important;}
-.fb-modal-actions{display:flex !important; gap:10px !important; justify-content:flex-end !important; margin-top:8px !important;}
-
-.fb-root ::-webkit-scrollbar{width:8px !important; height:8px !important;}
-.fb-root ::-webkit-scrollbar-track{background:transparent !important;}
-.fb-root ::-webkit-scrollbar-thumb{background:var(--fb-border2) !important; border-radius:4px !important;}
-.fb-root ::-webkit-scrollbar-thumb:hover{background:var(--fb-muted2) !important;}
-
-/* ── TELA DE SENHA ── */
-#fb-lock-screen{
-  position:fixed; inset:0; z-index:99999;
-  background:#ECEFEA;
-  background-image:
-    radial-gradient(900px 500px at 110% -10%, rgba(168,112,30,.08), transparent 60%),
-    radial-gradient(700px 400px at -10% 10%, rgba(12,37,64,.07), transparent 55%),
-    linear-gradient(180deg, #ECEFEA 0%, #E3E7E1 100%);
-  display:flex; align-items:center; justify-content:center;
-  font-family:'Inter',system-ui,-apple-system,sans-serif;
-}
-#fb-lock-screen.hidden{ display:none; }
-.fb-lock-box{
-  background:#fff; border:1px solid #C8CFC6; border-radius:18px;
-  padding:44px 40px 36px; width:100%; max-width:380px;
-  box-shadow:0 12px 40px -8px rgba(12,37,64,.14);
-  display:flex; flex-direction:column; align-items:center; gap:0;
-  animation:fb-pop .3s cubic-bezier(.2,.8,.3,1);
-}
-.fb-lock-logo{
-  width:auto; height:52px; border-radius:10px; background:#fff;
-  display:flex; align-items:center; justify-content:center;
-  padding:6px 12px; box-shadow:0 4px 16px -4px rgba(12,37,64,.14);
-  border:1px solid #AEB6AB; margin-bottom:28px;
-}
-.fb-lock-logo img{ height:100%; width:auto; display:block; object-fit:contain; }
-.fb-lock-title{
-  font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px;
-  color:#0C2540; letter-spacing:-0.02em; margin-bottom:6px; text-align:center;
-}
-.fb-lock-sub{
-  font-size:13.5px; color:#5A6878; font-weight:500; margin-bottom:28px; text-align:center;
-}
-.fb-lock-input-wrap{ position:relative; width:100%; margin-bottom:14px; }
-.fb-lock-input{
-  width:100%; border:1.5px solid #AEB6AB; border-radius:10px;
-  padding:14px 48px 14px 16px; font-size:17px; color:#0F1A26;
-  font-family:'JetBrains Mono',monospace; font-weight:700;
-  background:#fff; outline:none; letter-spacing:0.12em;
-  transition:border-color .15s, box-shadow .15s;
-  box-sizing:border-box;
-}
-.fb-lock-input:focus{ border-color:#0C2540; box-shadow:0 0 0 3px rgba(12,37,64,.13); }
-.fb-lock-input.error{ border-color:#8A2D26 !important; box-shadow:0 0 0 3px rgba(138,45,38,.15) !important; animation:fb-shake .35s ease; }
-.fb-lock-eye{
-  position:absolute; right:14px; top:50%; transform:translateY(-50%);
-  background:none; border:none; cursor:pointer; color:#5A6878; font-size:18px;
-  padding:4px; line-height:1; transition:color .15s;
-}
-.fb-lock-eye:hover{ color:#0C2540; }
-.fb-lock-btn{
-  width:100%; padding:14px; background:#0C2540; color:#fff;
-  border:none; border-radius:10px; font-size:15.5px; font-weight:700;
-  font-family:'Inter',sans-serif; cursor:pointer; letter-spacing:-0.005em;
-  box-shadow:0 4px 16px rgba(12,37,64,.22); transition:background .18s, transform .08s;
-}
-.fb-lock-btn:hover{ background:#1A3A60; transform:translateY(-1px); }
-.fb-lock-btn:active{ transform:translateY(0) scale(.985); }
-.fb-lock-err{
-  font-size:13px; color:#8A2D26; font-weight:700; margin-top:10px;
-  text-align:center; min-height:18px; letter-spacing:0.01em;
-}
-@keyframes fb-shake{
-  0%,100%{transform:translateX(0);}
-  20%{transform:translateX(-7px);}
-  40%{transform:translateX(7px);}
-  60%{transform:translateX(-5px);}
-  80%{transform:translateX(4px);}
-}
+.fb-root *,.fb-root *::before,.fb-root *::after{box-sizing:border-box!important;}
+.fb-root h1,.fb-root h2,.fb-root h3{font-family:'Space Grotesk',sans-serif!important;margin:0!important;letter-spacing:-.02em!important;color:var(--fb-primary)!important;}
+.fb-app{max-width:1080px;margin:0 auto;position:relative;}
+.fb-header{display:flex!important;align-items:center!important;justify-content:space-between!important;padding-bottom:22px!important;margin-bottom:26px!important;border-bottom:1px solid var(--fb-border2)!important;position:relative!important;}
+.fb-header::after{content:""!important;position:absolute!important;left:0!important;right:0!important;bottom:-1px!important;height:2px!important;background:linear-gradient(90deg,var(--fb-primary) 0%,var(--fb-primary) 18%,var(--fb-accent) 18%,var(--fb-accent) 20%,transparent 20%)!important;}
+.fb-brand{display:flex!important;align-items:center!important;gap:16px!important;}
+.fb-logo-box{width:auto!important;height:56px!important;border-radius:10px!important;background:#FFFFFF!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:6px 12px!important;box-shadow:0 6px 20px -4px rgba(12,37,64,.18),inset 0 1px 0 rgba(255,255,255,.4)!important;border:1px solid var(--fb-border2)!important;flex-shrink:0!important;}
+.fb-logo-img{height:100%!important;width:auto!important;display:block!important;object-fit:contain!important;}
+@media(max-width:680px){.fb-logo-box{height:44px!important;padding:4px 8px!important;}}
+.fb-brand h1{font-size:26px!important;color:var(--fb-primary)!important;line-height:1.1!important;font-weight:700!important;}
+.fb-brand .sub{font-size:14px!important;color:var(--fb-muted)!important;margin-top:4px!important;font-weight:500!important;}
+.fb-meta-wrap{display:flex!important;align-items:center!important;gap:10px!important;}
+.fb-meta{font-family:'JetBrains Mono',monospace!important;font-size:12px!important;color:var(--fb-muted2)!important;text-transform:uppercase!important;letter-spacing:.12em!important;font-weight:700!important;padding:8px 14px!important;border:1px solid var(--fb-border2)!important;border-radius:6px!important;background:#FFFFFF!important;}
+.fb-sync-dot{width:9px!important;height:9px!important;border-radius:50%!important;display:inline-block!important;margin-right:7px!important;background:var(--fb-muted2)!important;}
+.fb-sync-dot.ok{background:var(--fb-success)!important;}
+.fb-sync-dot.err{background:var(--fb-danger)!important;}
+.fb-sync-dot.busy{background:var(--fb-accent)!important;animation:fb-pulse 1s infinite!important;}
+.fb-refresh-btn{border:1px solid var(--fb-border2)!important;background:#FFFFFF!important;color:var(--fb-primary)!important;border-radius:6px!important;padding:8px 12px!important;font-size:13px!important;font-weight:700!important;cursor:pointer!important;font-family:'Inter',sans-serif!important;transition:all .15s!important;}
+.fb-refresh-btn:hover{background:rgba(12,37,64,.06)!important;}
+@media(max-width:680px){.fb-meta{display:none!important;}.fb-brand h1{font-size:22px!important;}}
+.fb-tabs{display:flex!important;gap:4px!important;margin-bottom:24px!important;flex-wrap:wrap!important;padding:6px!important;background:#FFFFFF!important;border:1px solid var(--fb-border)!important;border-radius:999px!important;width:fit-content!important;max-width:100%!important;box-shadow:0 2px 6px rgba(12,37,64,.06)!important;}
+.fb-tab{padding:10px 20px!important;border-radius:999px!important;border:none!important;background:transparent!important;color:var(--fb-muted)!important;font-size:15px!important;font-weight:700!important;cursor:pointer!important;transition:all .18s ease!important;font-family:'Inter',sans-serif!important;display:inline-flex!important;align-items:center!important;gap:6px!important;}
+.fb-tab:hover{color:var(--fb-primary)!important;background:rgba(12,37,64,.05)!important;}
+.fb-tab.active{background:var(--fb-primary)!important;color:#FFFFFF!important;box-shadow:0 4px 12px rgba(12,37,64,.25)!important;}
+.fb-count{background:var(--fb-accent-soft)!important;color:var(--fb-accent)!important;font-size:11.5px!important;font-weight:700!important;padding:2px 9px!important;border-radius:999px!important;font-family:'JetBrains Mono',monospace!important;min-width:24px!important;text-align:center!important;display:inline-block!important;}
+.fb-tab.active .fb-count{background:rgba(255,255,255,.22)!important;color:#FFFFFF!important;}
+@media(max-width:680px){.fb-tabs{width:100%!important;border-radius:14px!important;padding:5px!important;}.fb-tab{font-size:13.5px!important;padding:8px 14px!important;}}
+.fb-panel{display:none!important;}
+.fb-panel.active{display:block!important;animation:fb-fade .28s cubic-bezier(.2,.7,.3,1)!important;}
+@keyframes fb-fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fb-pop{0%{transform:scale(.88);opacity:0;}60%{transform:scale(1.04);}100%{transform:scale(1);opacity:1;}}
+@keyframes fb-pulse{0%,100%{box-shadow:0 0 0 0 rgba(138,45,38,.4);}50%{box-shadow:0 0 0 6px rgba(138,45,38,0);}}
+.fb-card{background:var(--fb-surface)!important;color:var(--fb-ink)!important;border:1px solid var(--fb-border)!important;border-radius:14px!important;padding:24px 26px!important;margin-bottom:18px!important;box-shadow:0 2px 6px rgba(12,37,64,.06)!important;}
+.fb-card h3{font-size:18px!important;color:var(--fb-primary)!important;margin-bottom:18px!important;display:flex!important;align-items:center!important;gap:10px!important;font-weight:700!important;}
+.fb-card h3::before{content:""!important;width:4px!important;height:20px!important;background:var(--fb-accent)!important;border-radius:2px!important;}
+.fb-root label{display:block!important;font-size:12px!important;font-weight:700!important;color:var(--fb-muted)!important;margin-bottom:7px!important;text-transform:uppercase!important;letter-spacing:.08em!important;}
+.fb-root select,.fb-root input[type=text],.fb-root input[type=date],.fb-root input[type=number],.fb-root textarea{width:100%!important;border:1px solid var(--fb-border2)!important;border-radius:8px!important;padding:12px 14px!important;font-family:'Inter',sans-serif!important;font-size:15.5px!important;color:var(--fb-ink)!important;background:#FFFFFF!important;margin-bottom:14px!important;transition:border-color .15s,box-shadow .15s!important;}
+.fb-root select:focus,.fb-root input:focus,.fb-root textarea:focus{outline:none!important;border-color:var(--fb-primary)!important;box-shadow:0 0 0 3px rgba(12,37,64,.15)!important;}
+.fb-root textarea{resize:vertical!important;min-height:78px!important;line-height:1.55!important;}
+.fb-root ::placeholder{color:var(--fb-muted2)!important;opacity:.7!important;}
+.fb-grid2{display:grid!important;grid-template-columns:1fr 1fr!important;gap:18px!important;}
+@media(max-width:680px){.fb-grid2{grid-template-columns:1fr!important;}}
+.fb-btn{display:inline-flex!important;align-items:center!important;gap:8px!important;border:none!important;border-radius:9px!important;padding:12px 22px!important;font-size:15px!important;font-weight:700!important;cursor:pointer!important;font-family:'Inter',sans-serif!important;transition:transform .08s ease,background .18s ease,box-shadow .18s ease!important;letter-spacing:-.005em!important;}
+.fb-btn:hover{transform:translateY(-1px)!important;}
+.fb-btn:active{transform:translateY(0) scale(.985)!important;}
+.fb-btn-primary{background:var(--fb-primary)!important;color:#FFFFFF!important;box-shadow:0 4px 12px rgba(12,37,64,.25)!important;}
+.fb-btn-primary:hover{background:var(--fb-primary2)!important;}
+.fb-btn-primary:disabled{opacity:.6!important;cursor:not-allowed!important;transform:none!important;}
+.fb-btn-accent{background:var(--fb-accent)!important;color:#FFFFFF!important;box-shadow:0 4px 12px rgba(168,112,30,.25)!important;}
+.fb-btn-accent:hover{background:var(--fb-accent2)!important;}
+.fb-btn-ghost{background:transparent!important;color:var(--fb-primary)!important;border:1px solid var(--fb-border2)!important;}
+.fb-btn-ghost:hover{border-color:var(--fb-primary)!important;background:rgba(12,37,64,.04)!important;}
+.fb-btn-danger{background:var(--fb-danger-soft)!important;color:var(--fb-danger)!important;}
+.fb-btn-danger:hover{background:var(--fb-danger)!important;color:#FFFFFF!important;}
+.fb-btn-sm{padding:8px 16px!important;font-size:13px!important;}
+.fb-qblock{border-top:1px dashed var(--fb-border)!important;padding-top:20px!important;margin-top:20px!important;}
+.fb-qblock:first-of-type{border-top:none!important;margin-top:0!important;padding-top:0!important;}
+.fb-qtitle{font-family:'Space Grotesk',sans-serif!important;font-weight:600!important;font-size:16px!important;color:var(--fb-primary)!important;margin-bottom:14px!important;display:flex!important;align-items:center!important;gap:11px!important;}
+.fb-qtitle .idx{width:28px!important;height:28px!important;border-radius:7px!important;background:var(--fb-accent-soft)!important;color:var(--fb-accent)!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:12.5px!important;font-weight:700!important;flex-shrink:0!important;font-family:'JetBrains Mono',monospace!important;}
+.fb-alabel{font-size:11.5px!important;color:var(--fb-muted)!important;margin-bottom:6px!important;font-weight:700!important;text-transform:uppercase!important;letter-spacing:.06em!important;}
+.fb-colab-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important;gap:12px!important;}
+.fb-colab-card{background:var(--fb-surface)!important;border:1px solid var(--fb-border)!important;border-radius:10px!important;padding:14px 16px!important;display:flex!important;align-items:center!important;gap:13px!important;position:relative!important;border-left:4px solid var(--fb-primary)!important;box-shadow:0 1px 3px rgba(12,37,64,.08)!important;transition:box-shadow .2s ease,transform .2s ease,border-color .2s ease!important;}
+.fb-colab-card:hover{box-shadow:0 6px 18px rgba(12,37,64,.12)!important;transform:translateY(-2px)!important;border-left-color:var(--fb-accent)!important;}
+.fb-avatar{width:44px!important;height:44px!important;border-radius:50%!important;background:linear-gradient(135deg,var(--fb-primary) 0%,var(--fb-primary2) 100%)!important;color:#FFFFFF!important;display:flex!important;align-items:center!important;justify-content:center!important;font-weight:700!important;font-size:13.5px!important;flex-shrink:0!important;}
+.fb-colab-name{font-size:15px!important;font-weight:700!important;line-height:1.3!important;color:var(--fb-ink)!important;}
+.fb-colab-remove{margin-left:auto!important;background:none!important;border:none!important;color:var(--fb-muted2)!important;cursor:pointer!important;font-size:16px!important;padding:6px 10px!important;border-radius:6px!important;transition:all .15s!important;}
+.fb-colab-remove:hover{background:var(--fb-danger-soft)!important;color:var(--fb-danger)!important;}
+.fb-add-row{display:flex!important;gap:12px!important;margin-bottom:22px!important;}
+.fb-add-row input{margin-bottom:0!important;flex:1!important;}
+.fb-fb-item{background:var(--fb-surface)!important;border:1px solid var(--fb-border)!important;border-radius:14px!important;margin-bottom:12px!important;overflow:hidden!important;box-shadow:0 1px 3px rgba(12,37,64,.08)!important;transition:box-shadow .2s ease!important;}
+.fb-fb-item:hover{box-shadow:0 6px 18px rgba(12,37,64,.12)!important;}
+.fb-fb-head{padding:16px 22px!important;display:flex!important;align-items:center!important;gap:12px!important;cursor:pointer!important;}
+.fb-fb-head-left{flex:1!important;min-width:0!important;}
+.fb-fb-head .name{font-weight:700!important;font-size:16px!important;color:var(--fb-primary)!important;display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important;}
+.fb-fb-head .meta{font-size:13.5px!important;color:var(--fb-muted)!important;margin-top:4px!important;font-weight:500!important;}
+.fb-fb-head .chevron{color:var(--fb-muted)!important;transition:transform .2s ease!important;font-size:16px!important;}
+.fb-fb-item.open .chevron{transform:rotate(180deg)!important;}
+.fb-fb-body{display:none!important;padding:4px 22px 22px!important;border-top:1px solid var(--fb-border)!important;}
+.fb-fb-item.open .fb-fb-body{display:block!important;animation:fb-fade .22s ease!important;}
+.fb-fb-qa{margin-top:18px!important;}
+.fb-fb-qa:first-child{margin-top:14px!important;}
+.fb-fb-qa .q{font-weight:700!important;font-size:14.5px!important;color:var(--fb-primary)!important;margin-bottom:9px!important;display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;}
+.fb-fb-qa .a-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;}
+@media(max-width:680px){.fb-fb-qa .a-row{grid-template-columns:1fr!important;}}
+.fb-abox{background:var(--fb-bg)!important;color:var(--fb-ink)!important;border-radius:8px!important;padding:12px 14px!important;font-size:14.5px!important;line-height:1.55!important;}
+.fb-abox .lab{font-size:11px!important;text-transform:uppercase!important;font-weight:700!important;color:var(--fb-muted)!important;margin-bottom:6px!important;letter-spacing:.08em!important;}
+.fb-abox.colab-a{border-left:3px solid var(--fb-accent)!important;}
+.fb-abox.aval-a{border-left:3px solid var(--fb-primary)!important;}
+.fb-filter-row{display:flex!important;gap:12px!important;margin-bottom:18px!important;align-items:center!important;flex-wrap:wrap!important;}
+.fb-filter-row select{margin-bottom:0!important;max-width:300px!important;}
+.fb-empty{color:var(--fb-muted)!important;font-size:15.5px!important;padding:36px!important;text-align:center!important;font-weight:600!important;}
+.fb-toast{position:fixed!important;bottom:28px!important;left:50%!important;transform:translateX(-50%) translateY(24px)!important;background:var(--fb-primary)!important;color:#FFFFFF!important;padding:14px 28px!important;border-radius:10px!important;font-size:15px!important;opacity:0!important;pointer-events:none!important;transition:all .28s cubic-bezier(.2,.8,.3,1)!important;z-index:10000!important;font-weight:700!important;box-shadow:0 18px 40px -12px rgba(12,37,64,.45)!important;border:1px solid rgba(255,255,255,.12)!important;font-family:'Inter',sans-serif!important;max-width:90vw!important;}
+.fb-toast.show{opacity:1!important;transform:translateX(-50%) translateY(0)!important;}
+.fb-toast.err{background:var(--fb-danger)!important;}
+.fb-nota-select{max-width:160px!important;margin-bottom:0!important;}
+.fb-nota{display:inline-flex!important;align-items:center!important;gap:4px!important;color:#FFFFFF!important;font-size:12px!important;font-weight:700!important;padding:3px 11px!important;border-radius:999px!important;font-family:'JetBrains Mono',monospace!important;}
+.fb-nota.low{background:var(--fb-danger)!important;}
+.fb-nota.mid{background:var(--fb-accent)!important;}
+.fb-nota.high{background:var(--fb-success)!important;}
+.fb-stats{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important;gap:12px!important;margin-bottom:18px!important;}
+.fb-stat{background:var(--fb-surface)!important;color:var(--fb-ink)!important;border:1px solid var(--fb-border)!important;border-radius:10px!important;padding:18px 20px!important;box-shadow:0 1px 3px rgba(12,37,64,.08)!important;position:relative!important;overflow:hidden!important;}
+.fb-stat::before{content:""!important;position:absolute!important;top:0!important;left:0!important;width:4px!important;height:100%!important;background:var(--fb-accent)!important;}
+.fb-stat .val{font-family:'Space Grotesk',sans-serif!important;font-size:32px!important;font-weight:700!important;color:var(--fb-primary)!important;line-height:1!important;letter-spacing:-.03em!important;}
+.fb-stat .lab{font-size:11.5px!important;color:var(--fb-muted)!important;text-transform:uppercase!important;letter-spacing:.1em!important;margin-top:10px!important;font-weight:700!important;}
+.fb-trend-up{color:var(--fb-success)!important;}
+.fb-trend-down{color:var(--fb-danger)!important;}
+.fb-trend-flat{color:var(--fb-muted)!important;}
+.fb-bar-row{display:flex!important;align-items:center!important;gap:14px!important;margin-bottom:12px!important;}
+.fb-bar-row:last-child{margin-bottom:0!important;}
+.fb-bar-label{width:220px!important;font-size:14px!important;font-weight:600!important;color:var(--fb-ink)!important;flex-shrink:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;}
+@media(max-width:680px){.fb-bar-label{width:120px!important;font-size:13px!important;}}
+.fb-bar-track{flex:1!important;height:28px!important;background:var(--fb-bg)!important;border-radius:6px!important;overflow:hidden!important;position:relative!important;border:1px solid var(--fb-border)!important;}
+.fb-bar-fill{height:100%!important;background:linear-gradient(90deg,var(--fb-primary) 0%,var(--fb-primary2) 100%)!important;border-radius:5px!important;transition:width .7s cubic-bezier(.2,.8,.3,1)!important;position:relative!important;}
+.fb-bar-fill::after{content:""!important;position:absolute!important;top:0!important;left:0!important;right:0!important;height:40%!important;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent)!important;}
+.fb-bar-val{width:44px!important;text-align:right!important;font-size:15px!important;font-weight:700!important;color:var(--fb-primary)!important;font-family:'JetBrains Mono',monospace!important;}
+.fb-rank-row{display:flex!important;align-items:center!important;gap:12px!important;padding:12px 4px!important;border-bottom:1px solid var(--fb-border)!important;}
+.fb-rank-row:last-child{border-bottom:none!important;}
+.fb-rank-num{width:28px!important;height:28px!important;border-radius:7px!important;background:var(--fb-bg)!important;color:var(--fb-muted)!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:12px!important;font-weight:700!important;flex-shrink:0!important;font-family:'JetBrains Mono',monospace!important;border:1px solid var(--fb-border)!important;}
+.fb-rank-row:nth-child(1) .fb-rank-num{background:var(--fb-accent-soft)!important;color:var(--fb-accent)!important;border-color:var(--fb-accent)!important;}
+.fb-rank-name{flex:1!important;font-size:15px!important;font-weight:700!important;color:var(--fb-ink)!important;}
+.fb-rank-count{font-size:12.5px!important;color:var(--fb-muted)!important;font-family:'JetBrains Mono',monospace!important;font-weight:600!important;}
+.fb-rec-row{display:flex!important;align-items:center!important;gap:12px!important;padding:12px 4px!important;border-bottom:1px solid var(--fb-border)!important;font-size:14.5px!important;}
+.fb-rec-row:last-child{border-bottom:none!important;}
+.fb-rec-row .rname{font-weight:700!important;flex:1!important;color:var(--fb-ink)!important;}
+.fb-rec-row .rdate{color:var(--fb-muted)!important;font-size:12.5px!important;font-family:'JetBrains Mono',monospace!important;font-weight:600!important;}
+.fb-venc-banner{background:linear-gradient(135deg,var(--fb-danger-soft) 0%,#FAEEE9 100%)!important;color:var(--fb-danger)!important;border-radius:14px!important;padding:18px 22px!important;margin-bottom:18px!important;font-weight:700!important;font-size:15.5px!important;border:1px solid rgba(138,45,38,.2)!important;}
+.fb-venc-banner.ok{background:linear-gradient(135deg,var(--fb-success-soft) 0%,#EAF5EE 100%)!important;color:var(--fb-success)!important;border-color:rgba(24,96,63,.2)!important;}
+.fb-venc-row{display:flex!important;align-items:center!important;gap:12px!important;padding:13px 4px!important;border-bottom:1px solid var(--fb-border)!important;}
+.fb-venc-row:last-child{border-bottom:none!important;}
+.fb-venc-row .vname{flex:1!important;font-size:15px!important;font-weight:700!important;color:var(--fb-ink)!important;}
+.fb-venc-row .vlast{font-size:13px!important;color:var(--fb-muted)!important;min-width:140px!important;font-family:'JetBrains Mono',monospace!important;font-weight:600!important;}
+.fb-vbadge{padding:5px 14px!important;border-radius:999px!important;font-size:12.5px!important;font-weight:700!important;white-space:nowrap!important;}
+.fb-vbadge.vencido{background:var(--fb-danger-soft)!important;color:var(--fb-danger)!important;animation:fb-pulse 2s infinite!important;}
+.fb-vbadge.nunca{background:#DDE0DB!important;color:#2B3947!important;}
+.fb-vbadge.alerta{background:var(--fb-accent-soft)!important;color:var(--fb-accent)!important;}
+.fb-vbadge.ok{background:var(--fb-success-soft)!important;color:var(--fb-success)!important;}
+.fb-vconfig{display:flex!important;align-items:center!important;gap:12px!important;flex-wrap:wrap!important;}
+.fb-vconfig input{max-width:90px!important;margin-bottom:0!important;text-align:center!important;font-weight:700!important;font-size:16px!important;font-family:'JetBrains Mono',monospace!important;}
+.fb-vconfig span{font-size:15px!important;font-weight:600!important;color:var(--fb-ink)!important;}
+.fb-evo-row{display:flex!important;align-items:center!important;gap:12px!important;margin-bottom:8px!important;}
+.fb-evo-row:last-child{margin-bottom:0!important;}
+.fb-evo-date{width:90px!important;font-size:12.5px!important;color:var(--fb-muted)!important;flex-shrink:0!important;font-family:'JetBrains Mono',monospace!important;font-weight:600!important;}
+.fb-evo-track{flex:1!important;height:24px!important;background:var(--fb-bg)!important;border-radius:5px!important;overflow:hidden!important;border:1px solid var(--fb-border)!important;}
+.fb-evo-fill{height:100%!important;border-radius:4px!important;transition:width .6s cubic-bezier(.2,.8,.3,1)!important;background:linear-gradient(90deg,var(--fb-primary) 0%,var(--fb-primary2) 100%)!important;position:relative!important;}
+.fb-evo-fill::after{content:""!important;position:absolute!important;top:0!important;left:0!important;right:0!important;height:40%!important;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent)!important;}
+.fb-evo-fill.last{background:linear-gradient(90deg,var(--fb-accent) 0%,var(--fb-accent2) 100%)!important;}
+.fb-evo-val{width:40px!important;text-align:right!important;font-size:15px!important;font-weight:700!important;color:var(--fb-primary)!important;font-family:'JetBrains Mono',monospace!important;}
+.fb-modal-bg{position:fixed!important;inset:0!important;background:rgba(15,26,38,.65)!important;backdrop-filter:blur(4px)!important;display:none!important;align-items:center!important;justify-content:center!important;z-index:20000!important;padding:20px!important;}
+.fb-modal-bg.show{display:flex!important;animation:fb-fade .2s ease!important;}
+.fb-modal{background:var(--fb-surface)!important;color:var(--fb-ink)!important;border-radius:14px!important;padding:28px!important;width:100%!important;max-width:440px!important;box-shadow:0 18px 40px -12px rgba(15,26,38,.4)!important;animation:fb-pop .26s cubic-bezier(.2,.8,.3,1)!important;border-top:3px solid var(--fb-accent)!important;}
+.fb-modal h3{font-size:20px!important;color:var(--fb-primary)!important;margin-bottom:6px!important;}
+.fb-modal h3::before{display:none!important;}
+.fb-modal p{font-size:14px!important;color:var(--fb-muted)!important;margin-bottom:18px!important;}
+.fb-modal-actions{display:flex!important;gap:10px!important;justify-content:flex-end!important;margin-top:8px!important;}
+.fb-root ::-webkit-scrollbar{width:8px!important;height:8px!important;}
+.fb-root ::-webkit-scrollbar-track{background:transparent!important;}
+.fb-root ::-webkit-scrollbar-thumb{background:var(--fb-border2)!important;border-radius:4px!important;}
+.fb-root ::-webkit-scrollbar-thumb:hover{background:var(--fb-muted2)!important;}
 </style>
 </head>
 <body>
 
-<!-- TELA DE SENHA -->
-<div id="fb-lock-screen">
-  <div class="fb-lock-box">
-    <div class="fb-lock-logo">
-      <img alt="ICC" src="https://blogger.googleusercontent.com/img/a/AVvXsEh-Rm6krio0_7S4Yzr-zF-1BhWj1aB-QHa9HosZIkGx6BPc0-ldrH2RHZ7umrsQKfQsFLl9l6gvtUT2qKks9eCbIuBTKVe-yIyxPVbMpmgHDVp_zhPowZU3yzHwZ27r81XNYZYANUkYKSi-ylyTiPPS0YzVgfh30YctuFqpXkcDUWmeNAmgyzvsyB-yMSM1" />
+<!-- ══ TELA DE SENHA ══ -->
+<div id="lock-screen">
+  <div class="lock-box">
+    <div class="lock-logo">
+      <img alt="ICC" src="https://blogger.googleusercontent.com/img/a/AVvXsEh-Rm6krio0_7S4Yzr-zF-1BhWj1aB-QHa9HosZIkGx6BPc0-ldrH2RHZ7umrsQKfQsFLl9l6gvtUT2qKks9eCbIuBTKVe-yIyxPVbMpmgHDVp_zhPowZU3yzHwZ27r81XNYZYANUkYKSi-ylyTiPPS0YzVgfh30YctuFqpXkcDUWmeNAmgyzvsyB-yMSM1">
     </div>
-    <div class="fb-lock-title">Feedback Operacional</div>
-    <div class="fb-lock-sub">Digite a senha para acessar o sistema</div>
-    <div class="fb-lock-input-wrap">
-      <input class="fb-lock-input" id="fb-lock-input" placeholder="••••" type="password" autocomplete="off" />
-      <button class="fb-lock-eye" id="fb-lock-eye" type="button" title="Mostrar/ocultar senha">👁</button>
+    <div class="lock-title">Feedback Operacional</div>
+    <div class="lock-sub">Digite a senha para acessar o sistema</div>
+    <div class="lock-input-wrap">
+      <input class="lock-input" id="lock-input" type="password" placeholder="••••" autocomplete="off" maxlength="20">
+      <button class="lock-eye" id="lock-eye" type="button">👁</button>
     </div>
-    <button class="fb-lock-btn" id="fb-lock-btn">Entrar</button>
-    <div class="fb-lock-err" id="fb-lock-err"></div>
+    <button class="lock-btn" id="lock-btn">Entrar</button>
+    <div class="lock-errmsg" id="lock-err"></div>
   </div>
 </div>
 
-<div class="fb-root" id="fbRoot">
+<!-- ══ APP (oculto até autenticar) ══ -->
+<div class="fb-root" id="fbRoot" style="display:none">
   <div class="fb-app">
     <div class="fb-header">
       <div class="fb-brand">
-        <div class="fb-logo-box"><img alt="ICC - Agregando valor à nutrição" class="fb-logo-img" src="https://blogger.googleusercontent.com/img/a/AVvXsEh-Rm6krio0_7S4Yzr-zF-1BhWj1aB-QHa9HosZIkGx6BPc0-ldrH2RHZ7umrsQKfQsFLl9l6gvtUT2qKks9eCbIuBTKVe-yIyxPVbMpmgHDVp_zhPowZU3yzHwZ27r81XNYZYANUkYKSi-ylyTiPPS0YzVgfh30YctuFqpXkcDUWmeNAmgyzvsyB-yMSM1" /></div>
+        <div class="fb-logo-box"><img alt="ICC" class="fb-logo-img" src="https://blogger.googleusercontent.com/img/a/AVvXsEh-Rm6krio0_7S4Yzr-zF-1BhWj1aB-QHa9HosZIkGx6BPc0-ldrH2RHZ7umrsQKfQsFLl9l6gvtUT2qKks9eCbIuBTKVe-yIyxPVbMpmgHDVp_zhPowZU3yzHwZ27r81XNYZYANUkYKSi-ylyTiPPS0YzVgfh30YctuFqpXkcDUWmeNAmgyzvsyB-yMSM1"></div>
         <div>
           <h1>Feedback Operacional</h1>
           <div class="sub">Registro de avaliações — colaborador &amp; avaliador (dados compartilhados)</div>
         </div>
       </div>
       <div class="fb-meta-wrap">
-        <button class="fb-refresh-btn" id="btnRefresh" title="Buscar dados mais recentes da planilha">🔄 Atualizar</button>
+        <button class="fb-refresh-btn" id="btnRefresh">🔄 Atualizar</button>
         <div class="fb-meta" id="fbMeta"><span class="fb-sync-dot busy" id="syncDot"></span>CONECTANDO...</div>
       </div>
     </div>
-
     <div class="fb-tabs">
       <button class="fb-tab active" data-tab="dashboard">Dashboard</button>
       <button class="fb-tab" data-tab="avisos">Avisos <span class="fb-count" id="countAvisos">0</span></button>
@@ -466,7 +300,6 @@
       <button class="fb-tab" data-tab="evolucao">Evolução</button>
       <button class="fb-tab" data-tab="historico">Histórico <span class="fb-count" id="countHist">0</span></button>
     </div>
-
     <div class="fb-panel active" id="panel-dashboard">
       <div class="fb-stats" id="dashStats"></div>
       <div class="fb-card"><h3>Nota média por pergunta</h3><div id="dashBarChart"></div></div>
@@ -476,13 +309,12 @@
       </div>
       <div class="fb-card"><h3>Atividade recente</h3><div id="dashRecent"></div></div>
     </div>
-
     <div class="fb-panel" id="panel-avisos">
       <div class="fb-card">
         <h3>Ciclo de reavaliação</h3>
         <div class="fb-vconfig">
           <span>Avisar a cada</span>
-          <input id="cicloDias" inputmode="numeric" type="text" value="30" />
+          <input id="cicloDias" inputmode="numeric" type="text" value="30">
           <span>dias após a última avaliação</span>
           <button class="fb-btn fb-btn-primary fb-btn-sm" id="btnSalvarCiclo">Salvar ciclo</button>
         </div>
@@ -490,25 +322,24 @@
       <div id="avisosBanner"></div>
       <div class="fb-card"><h3>Situação de cada colaborador</h3><div id="avisosList"></div></div>
     </div>
-
     <div class="fb-panel" id="panel-novo">
       <div class="fb-card">
         <h3>Dados da avaliação</h3>
         <div class="fb-grid2">
           <div><label>Colaborador</label><select id="fColaborador"></select></div>
-          <div><label>Data</label><input id="fData" type="date" /></div>
+          <div><label>Data</label><input id="fData" type="date"></div>
           <div>
             <label>Avaliador</label>
-            <div style="display: flex; gap: 8px;">
-              <select id="fAvaliador" style="flex: 1; margin-bottom: 0;"></select>
-              <button class="fb-btn fb-btn-accent fb-btn-sm" id="btnAddAvaliadorInline" title="Novo avaliador" type="button">＋</button>
+            <div style="display:flex;gap:8px;">
+              <select id="fAvaliador" style="flex:1;margin-bottom:0;"></select>
+              <button class="fb-btn fb-btn-accent fb-btn-sm" id="btnAddAvaliadorInline" type="button">＋</button>
             </div>
           </div>
           <div>
             <label>Cargo</label>
-            <div style="display: flex; gap: 8px;">
-              <select id="fSetor" style="flex: 1; margin-bottom: 0;"></select>
-              <button class="fb-btn fb-btn-accent fb-btn-sm" id="btnAddCargoInline" title="Novo cargo" type="button">＋</button>
+            <div style="display:flex;gap:8px;">
+              <select id="fSetor" style="flex:1;margin-bottom:0;"></select>
+              <button class="fb-btn fb-btn-accent fb-btn-sm" id="btnAddCargoInline" type="button">＋</button>
             </div>
           </div>
         </div>
@@ -516,18 +347,16 @@
       <div class="fb-card"><h3>Perguntas da avaliação</h3><div id="questionsForm"></div></div>
       <button class="fb-btn fb-btn-primary" id="btnSalvarFeedback">💾 Salvar feedback</button>
     </div>
-
     <div class="fb-panel" id="panel-colaboradores">
       <div class="fb-card">
         <h3>Cadastro de colaboradores</h3>
         <div class="fb-add-row">
-          <input id="novoColabInput" placeholder="Nome completo do colaborador" type="text" />
+          <input id="novoColabInput" placeholder="Nome completo do colaborador" type="text">
           <button class="fb-btn fb-btn-primary" id="btnAddColab">Adicionar</button>
         </div>
         <div class="fb-colab-grid" id="colabGrid"></div>
       </div>
     </div>
-
     <div class="fb-panel" id="panel-evolucao">
       <div class="fb-card">
         <h3>Evolução do colaborador</h3>
@@ -536,7 +365,6 @@
       </div>
       <div id="evoContent"></div>
     </div>
-
     <div class="fb-panel" id="panel-historico">
       <div class="fb-filter-row">
         <select id="filtroColab"><option value="">Todos os colaboradores</option></select>
@@ -551,7 +379,7 @@
   <div class="fb-modal">
     <h3 id="fbModalTitle">Novo cadastro</h3>
     <p id="fbModalDesc">Digite o nome abaixo e confirme.</p>
-    <input autocomplete="off" id="fbModalInput" placeholder="Nome completo" type="text" />
+    <input autocomplete="off" id="fbModalInput" placeholder="Nome completo" type="text">
     <div class="fb-modal-actions">
       <button class="fb-btn fb-btn-ghost fb-btn-sm" id="fbModalCancel">Cancelar</button>
       <button class="fb-btn fb-btn-primary fb-btn-sm" id="fbModalConfirm">Confirmar</button>
@@ -562,67 +390,56 @@
 <div class="fb-toast" id="fbToast"></div>
 
 <script>
-/* ── PROTEÇÃO POR SENHA ── */
+// ══ SENHA ══
 (function(){
   var SENHA = '9116';
-  var SESSION_KEY = 'fb_auth_ok';
-  var lockEl = document.getElementById('fb-lock-screen');
-  var inputEl = document.getElementById('fb-lock-input');
-  var btnEl = document.getElementById('fb-lock-btn');
-  var eyeEl = document.getElementById('fb-lock-eye');
-  var errEl = document.getElementById('fb-lock-err');
-  var rootEl = document.getElementById('fbRoot');
+  var lockEl  = document.getElementById('lock-screen');
+  var appEl   = document.getElementById('fbRoot');
+  var inputEl = document.getElementById('lock-input');
+  var btnEl   = document.getElementById('lock-btn');
+  var eyeEl   = document.getElementById('lock-eye');
+  var errEl   = document.getElementById('lock-err');
 
-  function granted(){
-    lockEl.classList.add('hidden');
-    if(rootEl) rootEl.style.display = '';
-    try{ sessionStorage.setItem(SESSION_KEY,'1'); }catch(e){}
+  function unlock(){
+    lockEl.classList.add('gone');
+    appEl.style.display = '';
   }
-  function denied(){
-    inputEl.classList.add('error');
+  function fail(){
     errEl.textContent = 'Senha incorreta. Tente novamente.';
     inputEl.value = '';
+    inputEl.classList.add('err');
     inputEl.focus();
-    setTimeout(function(){ inputEl.classList.remove('error'); }, 700);
+    setTimeout(function(){ inputEl.classList.remove('err'); errEl.textContent=''; }, 1200);
   }
-  function tryUnlock(){
-    if(inputEl.value === SENHA){ granted(); }
-    else{ denied(); }
+  function check(){
+    if(inputEl.value.trim() === SENHA){ unlock(); }
+    else{ fail(); }
   }
 
-  // Verifica se já autenticou nesta sessão
-  try{
-    if(sessionStorage.getItem(SESSION_KEY)==='1'){ granted(); return; }
-  }catch(e){}
-
-  // Esconde o app até autenticar
-  if(rootEl) rootEl.style.display = 'none';
-
-  btnEl.addEventListener('click', tryUnlock);
-  inputEl.addEventListener('keydown', function(e){ if(e.key==='Enter') tryUnlock(); });
+  btnEl.addEventListener('click', check);
+  inputEl.addEventListener('keydown', function(e){ if(e.key==='Enter') check(); });
   eyeEl.addEventListener('click', function(){
     if(inputEl.type==='password'){ inputEl.type='text'; eyeEl.textContent='🙈'; }
     else{ inputEl.type='password'; eyeEl.textContent='👁'; }
     inputEl.focus();
   });
-
-  setTimeout(function(){ inputEl.focus(); }, 100);
+  setTimeout(function(){ inputEl.focus(); }, 80);
 })();
 
+// ══ APP ══
 (function(){
-const API_URL = "https://script.google.com/macros/s/AKfycbzL9cts5RVwg5AZQOKPj3i7NeWAu5U1S_XUbdH5pbFRvlWDR6McPvRpdbZgYlHidVG_DQ/exec";
-
-const PERGUNTAS = [
-  {id:'ponto_forte', label:'Ponto forte'},
-  {id:'pontos_melhorar', label:'Pontos a melhorar'},
-  {id:'qualidade_trabalho', label:'Qualidade no trabalho'},
-  {id:'trabalho_equipe', label:'Trabalho em equipe'},
-  {id:'produtividade', label:'Produtividade'},
-  {id:'comprometimento', label:'Comprometimento com a empresa'},
-  {id:'comportamento', label:'Comportamento'},
-  {id:'plano_desenvolvimento', label:'Plano de desenvolvimento'}
+var API_URL="https://script.google.com/macros/s/AKfycbzL9cts5RVwg5AZQOKPj3i7NeWAu5U1S_XUbdH5pbFRvlWDR6McPvRpdbZgYlHidVG_DQ/exec";
+var PERGUNTAS=[
+  {id:'ponto_forte',label:'Ponto forte'},
+  {id:'pontos_melhorar',label:'Pontos a melhorar'},
+  {id:'qualidade_trabalho',label:'Qualidade no trabalho'},
+  {id:'trabalho_equipe',label:'Trabalho em equipe'},
+  {id:'produtividade',label:'Produtividade'},
+  {id:'comprometimento',label:'Comprometimento com a empresa'},
+  {id:'comportamento',label:'Comportamento'},
+  {id:'plano_desenvolvimento',label:'Plano de desenvolvimento'}
 ];
-const COLABORADORES_INICIAIS = [
+var COLABORADORES_INICIAIS=[
   "Ademar Aparecido de Souza","Carlos Douglas dos Reis","Carlos Roberto de Oliveira Cardoso",
   "Cleber","Cassio Henrique Firmino","Darwin David Garcia Tineo","Euflosino de Jesus Santos",
   "Fabricio Ferreira da Silva","Jander Vergilio Pereira da Silva","Joao Monte",
@@ -634,369 +451,261 @@ const COLABORADORES_INICIAIS = [
   "Fernanda Aparecida Francatti","Wandson Paixão Sousa Santos","Rafael Henrique Veloso",
   "Raul Soto - 2º turno","Bruno Rezende"
 ];
-let colaboradores=[], feedbacks=[], cicloDias=30, avaliadores=[], cargos=[];
-let apiConfigured = API_URL && API_URL.indexOf('http') === 0;
-let currentTab = 'dashboard';
+var colaboradores=[],feedbacks=[],cicloDias=30,avaliadores=[],cargos=[];
+var apiConfigured=API_URL&&API_URL.indexOf('http')===0;
+var currentTab='dashboard';
 
-function appModeCleanup(){
-  const root = document.getElementById('fbRoot');
-  if(!root) return;
-  const chromeSelectors = [
-    'header','nav','footer','#header','#header-wrapper','.header-outer','#navbar-iframe',
-    '.navbar','#Navbar1','#sidebar-wrapper','.sidebar','#sidebar','#crosscol-wrapper',
-    '#footer-wrapper','.footer-outer','.blog-pager','.PageList','.related-posts',
-    '.section-wide-related','#comments','.comments'
-  ];
-  chromeSelectors.forEach(sel=>{
-    try{
-      document.querySelectorAll(sel).forEach(el=>{
-        if(!el.contains(root)) el.style.setProperty('display','none','important');
-      });
-    }catch(e){}
-  });
-  let el = root;
-  while(el && el.parentElement && el !== document.body){
-    const parent = el.parentElement;
-    Array.prototype.forEach.call(parent.children, sib=>{
-      if(sib !== el) sib.style.setProperty('display','none','important');
-    });
-    parent.style.setProperty('max-width','none','important');
-    parent.style.setProperty('width','100%','important');
-    parent.style.setProperty('margin','0','important');
-    parent.style.setProperty('padding','0','important');
-    parent.style.setProperty('float','none','important');
-    el = parent;
-  }
-  document.documentElement.style.setProperty('margin','0','important');
-  document.documentElement.style.setProperty('padding','0','important');
-  document.body.style.setProperty('margin','0','important');
-  document.body.style.setProperty('padding','0','important');
-}
-
-function setupVoltarBlog(){}
-
-function lsGet(k,fb){try{const v=localStorage.getItem('fb3_'+k);return v?JSON.parse(v):fb;}catch(e){return fb;}}
+function lsGet(k,fb){try{var v=localStorage.getItem('fb3_'+k);return v?JSON.parse(v):fb;}catch(e){return fb;}}
 function lsSet(k,v){try{localStorage.setItem('fb3_'+k,JSON.stringify(v));}catch(e){}}
-
-function toast(msg,icon,isErr){if(!icon)icon='✓';const t=document.getElementById('fbToast'); t.innerHTML='<span class="icon">'+icon+'</span>'+msg; t.classList.toggle('err',!!isErr); t.classList.add('show'); setTimeout(function(){t.classList.remove('show');},2600);}
-function initials(n){const p=n.replace(/-.*/,'').trim().split(/\s+/).filter(Boolean); if(p.length===1) return p[0].slice(0,2).toUpperCase(); return (p[0][0]+p[p.length-1][0]).toUpperCase();}
-function esc(s){if(!s) return ''; return String(s).replace(/[&<>"']/g,function(m){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]);});}
-function fmtDate(iso){if(!iso) return '—'; const parts=iso.split('-'); return parts[2]+'/'+parts[1]+'/'+parts[0];}
-function notaClass(n){if(n==null) return ''; if(n<2.5) return 'low'; if(n<4) return 'mid'; return 'high';}
-function notaBadge(n){if(n==null) return ''; return '<span class="fb-nota '+notaClass(n)+'">★ '+n+'</span>';}
-
-function setSyncStatus(state, label){
-  const dot=document.getElementById('syncDot'), meta=document.getElementById('fbMeta');
-  meta.innerHTML = '<span class="fb-sync-dot '+state+'" id="syncDot"></span>'+label;
-}
+function toast(msg,icon,isErr){if(!icon)icon='✓';var t=document.getElementById('fbToast');t.innerHTML='<span>'+icon+'</span> '+msg;t.classList.toggle('err',!!isErr);t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2600);}
+function initials(n){var p=n.replace(/-.*/,'').trim().split(/\s+/).filter(Boolean);if(p.length===1)return p[0].slice(0,2).toUpperCase();return(p[0][0]+p[p.length-1][0]).toUpperCase();}
+function esc(s){if(!s)return'';return String(s).replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+function fmtDate(iso){if(!iso)return'—';var p=iso.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function notaClass(n){if(n==null)return'';if(n<2.5)return'low';if(n<4)return'mid';return'high';}
+function notaBadge(n){if(n==null)return'';return'<span class="fb-nota '+notaClass(n)+'">★ '+n+'</span>';}
+function setSyncStatus(state,label){document.getElementById('fbMeta').innerHTML='<span class="fb-sync-dot '+state+'" id="syncDot"></span>'+label;}
 
 async function fetchFromCloud(){
-  if(!apiConfigured) throw new Error('API_URL não configurada');
-  const res = await fetch(API_URL, {method:'GET'});
-  if(!res.ok) throw new Error('Falha ao buscar dados ('+res.status+')');
+  if(!apiConfigured)throw new Error('API não configurada');
+  var res=await fetch(API_URL,{method:'GET'});
+  if(!res.ok)throw new Error('Falha ('+res.status+')');
   return await res.json();
 }
-
 async function pushToCloud(){
-  if(!apiConfigured) return false;
-  const payload = {action:'saveAll', data:{colaboradores: colaboradores, feedbacks: feedbacks, cicloDias: cicloDias, avaliadores: avaliadores, cargos: cargos}};
-  const res = await fetch(API_URL, {
-    method:'POST',
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify(payload)
-  });
-  const j = await res.json().catch(function(){return {ok:false};});
-  if(!j.ok) throw new Error(j.error||'Falha ao salvar na planilha');
+  if(!apiConfigured)return false;
+  var payload={action:'saveAll',data:{colaboradores:colaboradores,feedbacks:feedbacks,cicloDias:cicloDias,avaliadores:avaliadores,cargos:cargos}};
+  var res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+  var j=await res.json().catch(function(){return{ok:false};});
+  if(!j.ok)throw new Error(j.error||'Falha ao salvar');
   return true;
 }
-
 async function saveAllToCloud(silent){
   cacheLocally();
-  if(!apiConfigured){ if(!silent) toast('API_URL não configurada — salvo só neste navegador','⚠️',true); return; }
+  if(!apiConfigured){if(!silent)toast('API não configurada — salvo só neste navegador','⚠️',true);return;}
   setSyncStatus('busy','SALVANDO...');
-  try{
-    await pushToCloud();
-    setSyncStatus('ok','SINCRONIZADO');
-  }catch(err){
-    setSyncStatus('err','ERRO AO SALVAR');
-    if(!silent) toast('Não foi possível salvar na planilha agora. Os dados ficaram salvos neste navegador e serão reenviados no próximo "Atualizar".','⚠️',true);
-  }
+  try{await pushToCloud();setSyncStatus('ok','SINCRONIZADO');}
+  catch(err){setSyncStatus('err','ERRO AO SALVAR');if(!silent)toast('Não foi possível salvar na planilha agora.','⚠️',true);}
 }
-
-function cacheLocally(){
-  lsSet('colaboradores',colaboradores); lsSet('feedbacks',feedbacks); lsSet('cicloDias',cicloDias);
-  lsSet('avaliadores',avaliadores); lsSet('cargos',cargos);
-}
-
+function cacheLocally(){lsSet('colaboradores',colaboradores);lsSet('feedbacks',feedbacks);lsSet('cicloDias',cicloDias);lsSet('avaliadores',avaliadores);lsSet('cargos',cargos);}
 function loadFromLocalCache(){
   colaboradores=lsGet('colaboradores',null);
-  if(!colaboradores||!colaboradores.length){colaboradores=COLABORADORES_INICIAIS.map(function(nome,i){return {id:'c'+i+'_'+Date.now(),nome:nome};});}
+  if(!colaboradores||!colaboradores.length){colaboradores=COLABORADORES_INICIAIS.map(function(nome,i){return{id:'c'+i+'_'+Date.now(),nome:nome};});}
   feedbacks=lsGet('feedbacks',[]);
   cicloDias=lsGet('cicloDias',30);
-  avaliadores=lsGet('avaliadores',null); if(!avaliadores||!avaliadores.length){avaliadores=['Rodrigo','Diego'];}
-  cargos=lsGet('cargos',null); if(!cargos||!cargos.length){cargos=['Conferente','Operador','Auxiliar Geral','Auxiliar Conferente','Assistente Administrativo'];}
+  avaliadores=lsGet('avaliadores',null);if(!avaliadores||!avaliadores.length){avaliadores=['Rodrigo','Diego'];}
+  cargos=lsGet('cargos',null);if(!cargos||!cargos.length){cargos=['Conferente','Operador','Auxiliar Geral','Auxiliar Conferente','Assistente Administrativo'];}
 }
-
 async function loadData(silent){
   loadFromLocalCache();
-  if(!apiConfigured){ setSyncStatus('err','SEM CONEXÃO COM A PLANILHA'); return; }
+  if(!apiConfigured){setSyncStatus('err','SEM CONEXÃO COM A PLANILHA');return;}
   setSyncStatus('busy','BUSCANDO DADOS...');
   try{
-    const d = await fetchFromCloud();
-    feedbacks = d.feedbacks||[];
-    cicloDias = d.cicloDias||30;
-    avaliadores = (d.avaliadores&&d.avaliadores.length)?d.avaliadores:['Rodrigo','Diego'];
-    cargos = (d.cargos&&d.cargos.length)?d.cargos:['Conferente','Operador','Auxiliar Geral','Auxiliar Conferente','Assistente Administrativo'];
-    if(d.colaboradores && d.colaboradores.length){
-      colaboradores = d.colaboradores;
-      cacheLocally();
-    } else {
-      colaboradores = COLABORADORES_INICIAIS.map(function(nome,i){return {id:'c'+i+'_'+Date.now(),nome:nome};});
-      cacheLocally();
-      await saveAllToCloud(true);
-    }
+    var d=await fetchFromCloud();
+    feedbacks=d.feedbacks||[];cicloDias=d.cicloDias||30;
+    avaliadores=(d.avaliadores&&d.avaliadores.length)?d.avaliadores:['Rodrigo','Diego'];
+    cargos=(d.cargos&&d.cargos.length)?d.cargos:['Conferente','Operador','Auxiliar Geral','Auxiliar Conferente','Assistente Administrativo'];
+    if(d.colaboradores&&d.colaboradores.length){colaboradores=d.colaboradores;cacheLocally();}
+    else{colaboradores=COLABORADORES_INICIAIS.map(function(nome,i){return{id:'c'+i+'_'+Date.now(),nome:nome};});cacheLocally();await saveAllToCloud(true);}
     setSyncStatus('ok','SINCRONIZADO');
-  }catch(err){
-    setSyncStatus('err','OFFLINE — mostrando última cópia salva');
-    if(!silent) toast('Não consegui buscar a planilha agora. Mostrando os últimos dados salvos neste navegador.','⚠️',true);
-  }
+  }catch(err){setSyncStatus('err','OFFLINE — mostrando última cópia');if(!silent)toast('Não consegui buscar a planilha. Mostrando dados salvos.','⚠️',true);}
 }
-
-function renderAll(){
-  renderColabSelects(); renderCargoAvaliadorSelects(); renderColabGrid();
-  renderHistorico(); renderEvolucao(); renderDashboard(); renderAvisos();
-}
-
-async function refreshFromCloud(){
-  await loadData(true);
-  renderAll();
-  toast('Dados atualizados!','🔄');
-}
+function renderAll(){renderColabSelects();renderCargoAvaliadorSelects();renderColabGrid();renderHistorico();renderEvolucao();renderDashboard();renderAvisos();}
+async function refreshFromCloud(){await loadData(true);renderAll();toast('Dados atualizados!','🔄');}
 
 function openModal(title,desc,ph,cb){
-  const bg=document.getElementById('fbModalBg'), inp=document.getElementById('fbModalInput');
+  var bg=document.getElementById('fbModalBg'),inp=document.getElementById('fbModalInput');
   document.getElementById('fbModalTitle').textContent=title;
   document.getElementById('fbModalDesc').textContent=desc;
-  inp.placeholder=ph||'Digite aqui...'; inp.value='';
-  bg.classList.add('show');
-  setTimeout(function(){inp.focus();},50);
-  const confirmBtn=document.getElementById('fbModalConfirm'), cancelBtn=document.getElementById('fbModalCancel');
-  const cleanup=function(){bg.classList.remove('show'); confirmBtn.onclick=null; cancelBtn.onclick=null; inp.onkeydown=null; bg.onclick=null;};
-  const doConfirm=function(){const v=inp.value.trim(); if(!v){inp.focus(); inp.style.borderColor='var(--fb-danger)'; setTimeout(function(){inp.style.borderColor='';},800); return;} cleanup(); cb(v);};
-  confirmBtn.onclick=doConfirm;
-  cancelBtn.onclick=cleanup;
-  inp.onkeydown=function(e){if(e.key==='Enter')doConfirm(); else if(e.key==='Escape')cleanup();};
+  inp.placeholder=ph||'Digite aqui...';inp.value='';
+  bg.classList.add('show');setTimeout(function(){inp.focus();},50);
+  var confirmBtn=document.getElementById('fbModalConfirm'),cancelBtn=document.getElementById('fbModalCancel');
+  var cleanup=function(){bg.classList.remove('show');confirmBtn.onclick=null;cancelBtn.onclick=null;inp.onkeydown=null;bg.onclick=null;};
+  var doConfirm=function(){var v=inp.value.trim();if(!v){inp.focus();inp.style.borderColor='var(--fb-danger)';setTimeout(function(){inp.style.borderColor='';},800);return;}cleanup();cb(v);};
+  confirmBtn.onclick=doConfirm;cancelBtn.onclick=cleanup;
+  inp.onkeydown=function(e){if(e.key==='Enter')doConfirm();else if(e.key==='Escape')cleanup();};
   bg.onclick=function(e){if(e.target===bg)cleanup();};
 }
 
 function renderQuestionsForm(){
-  document.getElementById('questionsForm').innerHTML = PERGUNTAS.map(function(p,i){
+  document.getElementById('questionsForm').innerHTML=PERGUNTAS.map(function(p,i){
     return '<div class="fb-qblock"><div class="fb-qtitle"><span class="idx">'+String(i+1).padStart(2,'0')+'</span>'+p.label+'</div><div class="fb-grid2"><div><div class="fb-alabel">Resposta do colaborador</div><textarea data-q="'+p.id+'" data-who="colaborador" placeholder="O que o colaborador diz sobre isso..."></textarea></div><div><div class="fb-alabel">Resposta do avaliador</div><textarea data-q="'+p.id+'" data-who="avaliador" placeholder="Avaliação do responsável..."></textarea><div class="fb-alabel" style="margin-top:4px;">Nota (1 a 5)</div><select data-nota="'+p.id+'" class="fb-nota-select"><option value="">—</option><option value="1">1 - Insatisfatório</option><option value="2">2 - Regular</option><option value="3">3 - Bom</option><option value="4">4 - Ótimo</option><option value="5">5 - Excelente</option></select></div></div></div>';
   }).join('');
 }
-
 function renderColabSelects(){
-  const opts = colaboradores.map(function(c){return '<option value="'+c.id+'">'+esc(c.nome)+'</option>';}).join('');
-  document.getElementById('fColaborador').innerHTML = opts || '<option value="">Nenhum colaborador</option>';
-  document.getElementById('filtroColab').innerHTML = '<option value="">Todos os colaboradores</option>' + opts;
-  const es = document.getElementById('evoColaborador'); const pv = es.value;
-  es.innerHTML = '<option value="">Selecione um colaborador...</option>' + opts;
-  if(pv) es.value = pv;
+  var opts=colaboradores.map(function(c){return'<option value="'+c.id+'">'+esc(c.nome)+'</option>';}).join('');
+  document.getElementById('fColaborador').innerHTML=opts||'<option value="">Nenhum colaborador</option>';
+  document.getElementById('filtroColab').innerHTML='<option value="">Todos os colaboradores</option>'+opts;
+  var es=document.getElementById('evoColaborador'),pv=es.value;
+  es.innerHTML='<option value="">Selecione um colaborador...</option>'+opts;
+  if(pv)es.value=pv;
 }
-
 function renderCargoAvaliadorSelects(){
-  const sa=document.getElementById('fAvaliador'), pa=sa.value;
-  sa.innerHTML='<option value="">Selecione...</option>'+avaliadores.map(function(a){return '<option value="'+esc(a)+'">'+esc(a)+'</option>';}).join('');
-  if(avaliadores.indexOf(pa)>=0) sa.value=pa;
-  const sc=document.getElementById('fSetor'), pc=sc.value;
-  sc.innerHTML='<option value="">Selecione...</option>'+cargos.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>';}).join('');
-  if(cargos.indexOf(pc)>=0) sc.value=pc;
+  var sa=document.getElementById('fAvaliador'),pa=sa.value;
+  sa.innerHTML='<option value="">Selecione...</option>'+avaliadores.map(function(a){return'<option value="'+esc(a)+'">'+esc(a)+'</option>';}).join('');
+  if(avaliadores.indexOf(pa)>=0)sa.value=pa;
+  var sc=document.getElementById('fSetor'),pc=sc.value;
+  sc.innerHTML='<option value="">Selecione...</option>'+cargos.map(function(c){return'<option value="'+esc(c)+'">'+esc(c)+'</option>';}).join('');
+  if(cargos.indexOf(pc)>=0)sc.value=pc;
 }
-
 function renderColabGrid(){
-  const g=document.getElementById('colabGrid');
+  var g=document.getElementById('colabGrid');
   document.getElementById('countColab').textContent=colaboradores.length;
-  if(!colaboradores.length){g.innerHTML='<div class="fb-empty">Nenhum colaborador cadastrado.</div>'; return;}
-  g.innerHTML=colaboradores.map(function(c){return '<div class="fb-colab-card"><div class="fb-avatar">'+initials(c.nome)+'</div><div class="fb-colab-name">'+esc(c.nome)+'</div><button class="fb-colab-remove" data-remove="'+c.id+'">✕</button></div>';}).join('');
+  if(!colaboradores.length){g.innerHTML='<div class="fb-empty">Nenhum colaborador cadastrado.</div>';return;}
+  g.innerHTML=colaboradores.map(function(c){return'<div class="fb-colab-card"><div class="fb-avatar">'+initials(c.nome)+'</div><div class="fb-colab-name">'+esc(c.nome)+'</div><button class="fb-colab-remove" data-remove="'+c.id+'">✕</button></div>';}).join('');
   g.querySelectorAll('[data-remove]').forEach(function(btn){
     btn.addEventListener('click',async function(){
-      const id=btn.getAttribute('data-remove'); const c=colaboradores.find(function(x){return x.id===id;});
-      if(!confirm('Remover "'+c.nome+'" da lista?')) return;
+      var id=btn.getAttribute('data-remove'),c=colaboradores.find(function(x){return x.id===id;});
+      if(!confirm('Remover "'+c.nome+'" da lista?'))return;
       colaboradores=colaboradores.filter(function(x){return x.id!==id;});
-      renderColabGrid(); renderColabSelects(); renderAvisos(); renderDashboard();
-      toast('Colaborador removido','✕');
-      await saveAllToCloud();
+      renderColabGrid();renderColabSelects();renderAvisos();renderDashboard();
+      toast('Colaborador removido','✕');await saveAllToCloud();
     });
   });
 }
-
 function buildList(items,opts){
-  if(!opts) opts={};
-  if(!items.length) return '<div class="fb-empty">Nenhum feedback registrado ainda.</div>';
+  if(!opts)opts={};
+  if(!items.length)return'<div class="fb-empty">Nenhum feedback registrado ainda.</div>';
   return items.map(function(f){
-    return '<div class="fb-fb-item" id="'+(opts.prefix||'fb')+'-'+f.id+'"><div class="fb-fb-head" data-toggle="'+f.id+'" data-prefix="'+(opts.prefix||'fb')+'"><div class="fb-fb-head-left"><div class="name">'+(opts.hideName?'':esc(f.colaboradorNome))+' '+notaBadge(f.notaGeral)+'</div><div class="meta">'+fmtDate(f.data)+' · Avaliador: '+(esc(f.avaliador)||'—')+(f.setor?' · '+esc(f.setor):'')+'</div></div><div class="chevron">▾</div><button class="fb-btn fb-btn-danger fb-btn-sm" data-del="'+f.id+'" style="margin-left:8px;">Excluir</button></div><div class="fb-fb-body">'+PERGUNTAS.map(function(p){return '<div class="fb-fb-qa"><div class="q">'+p.label+' '+(f.respostas[p.id]&&f.respostas[p.id].nota?notaBadge(f.respostas[p.id].nota):'')+'</div><div class="a-row"><div class="fb-abox colab-a"><div class="lab">Colaborador</div>'+(esc(f.respostas[p.id]&&f.respostas[p.id].colaborador)||'<em style="color:var(--fb-muted)">Sem resposta</em>')+'</div><div class="fb-abox aval-a"><div class="lab">Avaliador</div>'+(esc(f.respostas[p.id]&&f.respostas[p.id].avaliador)||'<em style="color:var(--fb-muted)">Sem resposta</em>')+'</div></div></div>';}).join('')+'</div></div>';
+    return'<div class="fb-fb-item" id="'+(opts.prefix||'fb')+'-'+f.id+'"><div class="fb-fb-head" data-toggle="'+f.id+'" data-prefix="'+(opts.prefix||'fb')+'"><div class="fb-fb-head-left"><div class="name">'+(opts.hideName?'':esc(f.colaboradorNome))+' '+notaBadge(f.notaGeral)+'</div><div class="meta">'+fmtDate(f.data)+' · Avaliador: '+(esc(f.avaliador)||'—')+(f.setor?' · '+esc(f.setor):'')+'</div></div><div class="chevron">▾</div><button class="fb-btn fb-btn-danger fb-btn-sm" data-del="'+f.id+'" style="margin-left:8px;">Excluir</button></div><div class="fb-fb-body">'+PERGUNTAS.map(function(p){var r=f.respostas[p.id]||{};return'<div class="fb-fb-qa"><div class="q">'+p.label+' '+(r.nota!=null?notaBadge(r.nota):'')+'</div><div class="a-row"><div class="fb-abox colab-a"><div class="lab">Colaborador</div>'+(esc(r.colaborador)||'<em style="color:var(--fb-muted)">Sem resposta</em>')+'</div><div class="fb-abox aval-a"><div class="lab">Avaliador</div>'+(esc(r.avaliador)||'<em style="color:var(--fb-muted)">Sem resposta</em>')+'</div></div></div>';}).join('')+'</div></div>';
   }).join('');
 }
-
 function attachEvents(container,prefix,onDel){
   container.querySelectorAll('[data-toggle]').forEach(function(h){
-    h.addEventListener('click',function(e){if(e.target.closest('[data-del]'))return; const el=document.getElementById(prefix+'-'+h.getAttribute('data-toggle')); if(el) el.classList.toggle('open');});
+    h.addEventListener('click',function(e){if(e.target.closest('[data-del]'))return;var el=document.getElementById(prefix+'-'+h.getAttribute('data-toggle'));if(el)el.classList.toggle('open');});
   });
   container.querySelectorAll('[data-del]').forEach(function(btn){
     btn.addEventListener('click',async function(e){
-      e.stopPropagation(); const id=btn.getAttribute('data-del'); if(!confirm('Excluir este feedback?'))return;
+      e.stopPropagation();var id=btn.getAttribute('data-del');if(!confirm('Excluir este feedback?'))return;
       feedbacks=feedbacks.filter(function(f){return f.id!==id;});
-      onDel(); toast('Feedback excluído','✕');
-      await saveAllToCloud();
+      onDel();toast('Feedback excluído','✕');await saveAllToCloud();
     });
   });
 }
-
 function renderHistorico(){
-  const list=document.getElementById('historicoList'), filtro=document.getElementById('filtroColab').value;
+  var list=document.getElementById('historicoList'),filtro=document.getElementById('filtroColab').value;
   document.getElementById('countHist').textContent=feedbacks.length;
-  let items=feedbacks.slice().sort(function(a,b){return new Date(b.data)-new Date(a.data)||b.criadoEm-a.criadoEm;});
-  if(filtro) items=items.filter(function(f){return f.colaboradorId===filtro;});
+  var items=feedbacks.slice().sort(function(a,b){return new Date(b.data)-new Date(a.data)||b.criadoEm-a.criadoEm;});
+  if(filtro)items=items.filter(function(f){return f.colaboradorId===filtro;});
   list.innerHTML=buildList(items,{prefix:'fb'});
-  attachEvents(list,'fb',function(){renderHistorico(); renderDashboard(); renderAvisos();});
+  attachEvents(list,'fb',function(){renderHistorico();renderDashboard();renderAvisos();});
 }
-
 function renderEvolucao(){
-  const id=document.getElementById('evoColaborador').value, c=document.getElementById('evoContent');
-  if(!id){c.innerHTML='<div class="fb-empty">Selecione um colaborador para ver a evolução.</div>'; return;}
-  const colab=colaboradores.find(function(x){return x.id===id;});
-  if(!colab){c.innerHTML='<div class="fb-empty">Colaborador não encontrado.</div>'; return;}
-  let items=feedbacks.filter(function(f){return f.colaboradorId===id;}).sort(function(a,b){return new Date(a.data)-new Date(b.data)||a.criadoEm-b.criadoEm;});
-  if(!items.length){c.innerHTML='<div class="fb-empty">'+esc(colab.nome)+' ainda não possui avaliações.</div>'; return;}
-  const notas=items.map(function(f){return f.notaGeral;}).filter(function(n){return n!=null;});
-  const media=notas.length?(notas.reduce(function(a,b){return a+b;},0)/notas.length).toFixed(1):'—';
-  const ultima=items[items.length-1].notaGeral, primeira=items[0].notaGeral;
-  let tend='<span class="fb-trend-flat">— estável</span>';
-  if(notas.length>=2&&ultima!=null&&primeira!=null){
-    if(ultima>primeira) tend='<span class="fb-trend-up">▲ em evolução</span>';
-    else if(ultima<primeira) tend='<span class="fb-trend-down">▼ em queda</span>';
-  }
-  const bars=items.map(function(f,i){return '<div class="fb-evo-row"><div class="fb-evo-date">'+fmtDate(f.data)+'</div><div class="fb-evo-track"><div class="fb-evo-fill '+(i===items.length-1?'last':'')+'" style="width:'+((f.notaGeral||0)/5)*100+'%"></div></div><div class="fb-evo-val">'+(f.notaGeral!=null?f.notaGeral:'—')+'</div></div>';}).join('');
+  var id=document.getElementById('evoColaborador').value,c=document.getElementById('evoContent');
+  if(!id){c.innerHTML='<div class="fb-empty">Selecione um colaborador para ver a evolução.</div>';return;}
+  var colab=colaboradores.find(function(x){return x.id===id;});
+  if(!colab){c.innerHTML='<div class="fb-empty">Colaborador não encontrado.</div>';return;}
+  var items=feedbacks.filter(function(f){return f.colaboradorId===id;}).sort(function(a,b){return new Date(a.data)-new Date(b.data)||a.criadoEm-b.criadoEm;});
+  if(!items.length){c.innerHTML='<div class="fb-empty">'+esc(colab.nome)+' ainda não possui avaliações.</div>';return;}
+  var notas=items.map(function(f){return f.notaGeral;}).filter(function(n){return n!=null;});
+  var media=notas.length?(notas.reduce(function(a,b){return a+b;},0)/notas.length).toFixed(1):'—';
+  var ultima=items[items.length-1].notaGeral,primeira=items[0].notaGeral;
+  var tend='<span class="fb-trend-flat">— estável</span>';
+  if(notas.length>=2&&ultima!=null&&primeira!=null){if(ultima>primeira)tend='<span class="fb-trend-up">▲ em evolução</span>';else if(ultima<primeira)tend='<span class="fb-trend-down">▼ em queda</span>';}
+  var bars=items.map(function(f,i){return'<div class="fb-evo-row"><div class="fb-evo-date">'+fmtDate(f.data)+'</div><div class="fb-evo-track"><div class="fb-evo-fill '+(i===items.length-1?'last':'')+'" style="width:'+((f.notaGeral||0)/5)*100+'%"></div></div><div class="fb-evo-val">'+(f.notaGeral!=null?f.notaGeral:'—')+'</div></div>';}).join('');
   c.innerHTML='<div class="fb-card"><h3>'+esc(colab.nome)+'</h3><div class="fb-stats"><div class="fb-stat"><div class="val">'+items.length+'</div><div class="lab">Avaliações</div></div><div class="fb-stat"><div class="val">'+media+'</div><div class="lab">Nota média</div></div><div class="fb-stat"><div class="val">'+(ultima!=null?ultima:'—')+'</div><div class="lab">Última nota</div></div><div class="fb-stat"><div class="val" style="font-size:20px;">'+tend+'</div><div class="lab">Tendência</div></div></div>'+bars+'</div><div id="evoList"></div>';
-  const el=document.getElementById('evoList');
+  var el=document.getElementById('evoList');
   el.innerHTML=buildList(items.slice().reverse(),{prefix:'evo',hideName:true});
-  attachEvents(el,'evo',function(){renderEvolucao(); renderDashboard(); renderAvisos();});
+  attachEvents(el,'evo',function(){renderEvolucao();renderDashboard();renderAvisos();});
 }
-
 function vencInfo(id){
-  const fbs=feedbacks.filter(function(f){return f.colaboradorId===id;});
-  if(!fbs.length) return {status:'nunca',dias:null,ultima:null};
-  const ud=fbs.map(function(f){return f.data;}).sort().slice(-1)[0];
-  const u=new Date(ud+'T00:00:00'); const v=new Date(u); v.setDate(v.getDate()+cicloDias);
-  const h=new Date(); h.setHours(0,0,0,0);
-  const d=Math.round((v-h)/86400000);
-  if(d<0) return {status:'vencido',dias:-d,ultima:ud};
-  if(d<=7) return {status:'alerta',dias:d,ultima:ud};
-  return {status:'ok',dias:d,ultima:ud};
+  var fbs=feedbacks.filter(function(f){return f.colaboradorId===id;});
+  if(!fbs.length)return{status:'nunca',dias:null,ultima:null};
+  var ud=fbs.map(function(f){return f.data;}).sort().slice(-1)[0];
+  var u=new Date(ud+'T00:00:00'),v=new Date(u);v.setDate(v.getDate()+cicloDias);
+  var h=new Date();h.setHours(0,0,0,0);
+  var d=Math.round((v-h)/86400000);
+  if(d<0)return{status:'vencido',dias:-d,ultima:ud};
+  if(d<=7)return{status:'alerta',dias:d,ultima:ud};
+  return{status:'ok',dias:d,ultima:ud};
 }
-
 function renderAvisos(){
   document.getElementById('cicloDias').value=cicloDias;
-  const items=colaboradores.map(function(c){return {colab:c,info:vencInfo(c.id)};});
-  const p={vencido:0,nunca:1,alerta:2,ok:3};
+  var items=colaboradores.map(function(c){return{colab:c,info:vencInfo(c.id)};});
+  var p={vencido:0,nunca:1,alerta:2,ok:3};
   items.sort(function(a,b){return p[a.info.status]-p[b.info.status];});
-  const v=items.filter(function(i){return i.info.status==='vencido';}).length;
-  const n=items.filter(function(i){return i.info.status==='nunca';}).length;
-  const al=items.filter(function(i){return i.info.status==='alerta';}).length;
-  const t=v+n+al;
+  var v=items.filter(function(i){return i.info.status==='vencido';}).length;
+  var n=items.filter(function(i){return i.info.status==='nunca';}).length;
+  var al=items.filter(function(i){return i.info.status==='alerta';}).length;
+  var t=v+n+al;
   document.getElementById('countAvisos').textContent=t;
-  const b=document.getElementById('avisosBanner');
-  if(t===0){b.innerHTML='<div class="fb-venc-banner ok">✔ Tudo em dia! Nenhum colaborador com avaliação vencida ou próxima do prazo.</div>';}
-  else{const ps=[]; if(v) ps.push(v+' vencida(s)'); if(n) ps.push(n+' nunca avaliado(s)'); if(al) ps.push(al+' vencendo em breve'); b.innerHTML='<div class="fb-venc-banner">⚠️ '+t+' colaborador(es) precisam de atenção — '+ps.join(', ')+'</div>';}
-  const l=document.getElementById('avisosList');
-  if(!items.length){l.innerHTML='<div class="fb-empty">Nenhum colaborador cadastrado.</div>'; return;}
+  var b=document.getElementById('avisosBanner');
+  if(t===0){b.innerHTML='<div class="fb-venc-banner ok">✔ Tudo em dia!</div>';}
+  else{var ps=[];if(v)ps.push(v+' vencida(s)');if(n)ps.push(n+' nunca avaliado(s)');if(al)ps.push(al+' vencendo em breve');b.innerHTML='<div class="fb-venc-banner">⚠️ '+t+' colaborador(es) precisam de atenção — '+ps.join(', ')+'</div>';}
+  var l=document.getElementById('avisosList');
+  if(!items.length){l.innerHTML='<div class="fb-empty">Nenhum colaborador cadastrado.</div>';return;}
   l.innerHTML=items.map(function(item){
-    const colab=item.colab, info=item.info;
-    let bc,bt;
-    if(info.status==='vencido'){bc='vencido'; bt='Vencido há '+info.dias+'d';}
-    else if(info.status==='nunca'){bc='nunca'; bt='Nunca avaliado';}
-    else if(info.status==='alerta'){bc='alerta'; bt='Faltam '+info.dias+'d';}
-    else {bc='ok'; bt='Faltam '+info.dias+'d';}
-    return '<div class="fb-venc-row"><div class="fb-avatar" style="width:40px;height:40px;font-size:12px;">'+initials(colab.nome)+'</div><div class="vname">'+esc(colab.nome)+'</div><div class="vlast">Última: '+(info.ultima?fmtDate(info.ultima):'—')+'</div><span class="fb-vbadge '+bc+'">'+bt+'</span></div>';
+    var colab=item.colab,info=item.info,bc,bt;
+    if(info.status==='vencido'){bc='vencido';bt='Vencido há '+info.dias+'d';}
+    else if(info.status==='nunca'){bc='nunca';bt='Nunca avaliado';}
+    else if(info.status==='alerta'){bc='alerta';bt='Faltam '+info.dias+'d';}
+    else{bc='ok';bt='Faltam '+info.dias+'d';}
+    return'<div class="fb-venc-row"><div class="fb-avatar" style="width:40px;height:40px;font-size:12px;">'+initials(colab.nome)+'</div><div class="vname">'+esc(colab.nome)+'</div><div class="vlast">Última: '+(info.ultima?fmtDate(info.ultima):'—')+'</div><span class="fb-vbadge '+bc+'">'+bt+'</span></div>';
   }).join('');
 }
-
 function renderDashboard(){
-  const tf=feedbacks.length;
-  const tn=feedbacks.map(function(f){return f.notaGeral;}).filter(function(n){return n!=null;});
-  const mg=tn.length?(tn.reduce(function(a,b){return a+b;},0)/tn.length).toFixed(1):'—';
-  const now=new Date();
-  const em=feedbacks.filter(function(f){const d=new Date(f.data+'T00:00:00'); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();}).length;
+  var tf=feedbacks.length;
+  var tn=feedbacks.map(function(f){return f.notaGeral;}).filter(function(n){return n!=null;});
+  var mg=tn.length?(tn.reduce(function(a,b){return a+b;},0)/tn.length).toFixed(1):'—';
+  var now=new Date();
+  var em=feedbacks.filter(function(f){var d=new Date(f.data+'T00:00:00');return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();}).length;
   document.getElementById('dashStats').innerHTML='<div class="fb-stat"><div class="val">'+colaboradores.length+'</div><div class="lab">Colaboradores</div></div><div class="fb-stat"><div class="val">'+tf+'</div><div class="lab">Avaliações totais</div></div><div class="fb-stat"><div class="val">'+mg+'</div><div class="lab">Nota média geral</div></div><div class="fb-stat"><div class="val">'+em+'</div><div class="lab">Avaliações este mês</div></div>';
-  const mp=PERGUNTAS.map(function(p){const ns=feedbacks.map(function(f){return f.respostas[p.id]&&f.respostas[p.id].nota!=null?f.respostas[p.id].nota:null;}).filter(function(n){return n!=null;}); return ns.length?Math.round((ns.reduce(function(a,b){return a+b;},0)/ns.length)*10)/10:0;});
-  document.getElementById('dashBarChart').innerHTML=PERGUNTAS.map(function(p,i){return '<div class="fb-bar-row"><div class="fb-bar-label">'+p.label+'</div><div class="fb-bar-track"><div class="fb-bar-fill" style="width:'+(mp[i]/5)*100+'%"></div></div><div class="fb-bar-val">'+(mp[i]||'—')+'</div></div>';}).join('');
-  const pc={};
-  feedbacks.forEach(function(f){if(f.notaGeral==null)return; if(!pc[f.colaboradorId])pc[f.colaboradorId]={nome:f.colaboradorNome,notas:[]}; pc[f.colaboradorId].notas.push(f.notaGeral);});
-  const rk=Object.values(pc).map(function(c){return {nome:c.nome,media:Math.round((c.notas.reduce(function(a,b){return a+b;},0)/c.notas.length)*10)/10,qtd:c.notas.length};}).sort(function(a,b){return b.media-a.media;});
-  const top=document.getElementById('dashTop'), bot=document.getElementById('dashBottom');
+  var mp=PERGUNTAS.map(function(p){var ns=feedbacks.map(function(f){var r=f.respostas[p.id];return r&&r.nota!=null?r.nota:null;}).filter(function(n){return n!=null;});return ns.length?Math.round((ns.reduce(function(a,b){return a+b;},0)/ns.length)*10)/10:0;});
+  document.getElementById('dashBarChart').innerHTML=PERGUNTAS.map(function(p,i){return'<div class="fb-bar-row"><div class="fb-bar-label">'+p.label+'</div><div class="fb-bar-track"><div class="fb-bar-fill" style="width:'+(mp[i]/5)*100+'%"></div></div><div class="fb-bar-val">'+(mp[i]||'—')+'</div></div>';}).join('');
+  var pc={};
+  feedbacks.forEach(function(f){if(f.notaGeral==null)return;if(!pc[f.colaboradorId])pc[f.colaboradorId]={nome:f.colaboradorNome,notas:[]};pc[f.colaboradorId].notas.push(f.notaGeral);});
+  var rk=Object.values(pc).map(function(c){return{nome:c.nome,media:Math.round((c.notas.reduce(function(a,b){return a+b;},0)/c.notas.length)*10)/10,qtd:c.notas.length};}).sort(function(a,b){return b.media-a.media;});
+  var top=document.getElementById('dashTop'),bot=document.getElementById('dashBottom');
   if(!rk.length){top.innerHTML=bot.innerHTML='<div class="fb-empty">Sem dados suficientes.</div>';}
   else{
-    top.innerHTML=rk.slice(0,5).map(function(c,i){return '<div class="fb-rank-row"><div class="fb-rank-num">'+(i+1)+'</div><div class="fb-rank-name">'+esc(c.nome)+'</div><div class="fb-rank-count">'+c.qtd+' aval.</div>'+notaBadge(c.media)+'</div>';}).join('');
-    bot.innerHTML=rk.slice().sort(function(a,b){return a.media-b.media;}).slice(0,5).map(function(c,i){return '<div class="fb-rank-row"><div class="fb-rank-num">'+(i+1)+'</div><div class="fb-rank-name">'+esc(c.nome)+'</div><div class="fb-rank-count">'+c.qtd+' aval.</div>'+notaBadge(c.media)+'</div>';}).join('');
+    top.innerHTML=rk.slice(0,5).map(function(c,i){return'<div class="fb-rank-row"><div class="fb-rank-num">'+(i+1)+'</div><div class="fb-rank-name">'+esc(c.nome)+'</div><div class="fb-rank-count">'+c.qtd+' aval.</div>'+notaBadge(c.media)+'</div>';}).join('');
+    bot.innerHTML=rk.slice().sort(function(a,b){return a.media-b.media;}).slice(0,5).map(function(c,i){return'<div class="fb-rank-row"><div class="fb-rank-num">'+(i+1)+'</div><div class="fb-rank-name">'+esc(c.nome)+'</div><div class="fb-rank-count">'+c.qtd+' aval.</div>'+notaBadge(c.media)+'</div>';}).join('');
   }
-  const rec=feedbacks.slice().sort(function(a,b){return b.criadoEm-a.criadoEm;}).slice(0,6);
-  document.getElementById('dashRecent').innerHTML=rec.length?rec.map(function(f){return '<div class="fb-rec-row"><div class="fb-avatar" style="width:36px;height:36px;font-size:11px;">'+initials(f.colaboradorNome)+'</div><div class="rname">'+esc(f.colaboradorNome)+'</div>'+notaBadge(f.notaGeral)+'<div class="rdate">'+fmtDate(f.data)+'</div></div>';}).join(''):'<div class="fb-empty">Nenhuma avaliação registrada.</div>';
+  var rec=feedbacks.slice().sort(function(a,b){return b.criadoEm-a.criadoEm;}).slice(0,6);
+  document.getElementById('dashRecent').innerHTML=rec.length?rec.map(function(f){return'<div class="fb-rec-row"><div class="fb-avatar" style="width:36px;height:36px;font-size:11px;">'+initials(f.colaboradorNome)+'</div><div class="rname">'+esc(f.colaboradorNome)+'</div>'+notaBadge(f.notaGeral)+'<div class="rdate">'+fmtDate(f.data)+'</div></div>';}).join(''):'<div class="fb-empty">Nenhuma avaliação registrada.</div>';
 }
-
 async function salvarFeedback(){
-  const id=document.getElementById('fColaborador').value;
-  const c=colaboradores.find(function(x){return x.id===id;});
-  if(!c){toast('Selecione um colaborador','⚠️',true); return;}
-  const data=document.getElementById('fData').value||new Date().toISOString().slice(0,10);
-  const av=document.getElementById('fAvaliador').value.trim();
-  const st=document.getElementById('fSetor').value.trim();
-  const resp={}, notas=[];
+  var id=document.getElementById('fColaborador').value;
+  var c=colaboradores.find(function(x){return x.id===id;});
+  if(!c){toast('Selecione um colaborador','⚠️',true);return;}
+  var data=document.getElementById('fData').value||new Date().toISOString().slice(0,10);
+  var av=document.getElementById('fAvaliador').value.trim();
+  var st=document.getElementById('fSetor').value.trim();
+  var resp={},notas=[];
   PERGUNTAS.forEach(function(p){
-    const nr=document.querySelector('select[data-nota="'+p.id+'"]').value;
-    const nota=nr?Number(nr):null; if(nota!=null) notas.push(nota);
-    resp[p.id]={colaborador:document.querySelector('textarea[data-q="'+p.id+'"][data-who="colaborador"]').value.trim(), avaliador:document.querySelector('textarea[data-q="'+p.id+'"][data-who="avaliador"]').value.trim(), nota:nota};
+    var nr=document.querySelector('select[data-nota="'+p.id+'"]').value;
+    var nota=nr?Number(nr):null;if(nota!=null)notas.push(nota);
+    resp[p.id]={colaborador:document.querySelector('textarea[data-q="'+p.id+'"][data-who="colaborador"]').value.trim(),avaliador:document.querySelector('textarea[data-q="'+p.id+'"][data-who="avaliador"]').value.trim(),nota:nota};
   });
-  const ng=notas.length?Math.round((notas.reduce(function(a,b){return a+b;},0)/notas.length)*10)/10:null;
-  const btn=document.getElementById('btnSalvarFeedback'); btn.disabled=true; btn.textContent='Salvando...';
-  feedbacks.push({id:'fb_'+Date.now(), colaboradorId:c.id, colaboradorNome:c.nome, data:data, avaliador:av, setor:st, respostas:resp, notaGeral:ng, criadoEm:Date.now()});
+  var ng=notas.length?Math.round((notas.reduce(function(a,b){return a+b;},0)/notas.length)*10)/10:null;
+  var btn=document.getElementById('btnSalvarFeedback');btn.disabled=true;btn.textContent='Salvando...';
+  feedbacks.push({id:'fb_'+Date.now(),colaboradorId:c.id,colaboradorNome:c.nome,data:data,avaliador:av,setor:st,respostas:resp,notaGeral:ng,criadoEm:Date.now()});
   await saveAllToCloud();
-  btn.disabled=false; btn.textContent='💾 Salvar feedback';
+  btn.disabled=false;btn.textContent='💾 Salvar feedback';
   toast('Feedback salvo com sucesso!','✓');
-  document.getElementById('fAvaliador').value=''; document.getElementById('fSetor').value='';
+  document.getElementById('fAvaliador').value='';document.getElementById('fSetor').value='';
   document.querySelectorAll('#questionsForm textarea').forEach(function(t){t.value='';});
   document.querySelectorAll('#questionsForm select.fb-nota-select').forEach(function(s){s.value='';});
-  renderHistorico(); renderAvisos(); renderDashboard();
+  renderHistorico();renderAvisos();renderDashboard();
 }
-
 async function addColaborador(){
-  const i=document.getElementById('novoColabInput'), n=i.value.trim();
-  if(!n){toast('Digite um nome','⚠️',true); return;}
-  colaboradores.push({id:'c_'+Date.now(),nome:n}); i.value='';
-  renderColabGrid(); renderColabSelects(); renderAvisos(); renderDashboard();
-  toast('Colaborador adicionado!','✓');
-  await saveAllToCloud();
+  var i=document.getElementById('novoColabInput'),n=i.value.trim();
+  if(!n){toast('Digite um nome','⚠️',true);return;}
+  colaboradores.push({id:'c_'+Date.now(),nome:n});i.value='';
+  renderColabGrid();renderColabSelects();renderAvisos();renderDashboard();
+  toast('Colaborador adicionado!','✓');await saveAllToCloud();
 }
-
 function addAvaliador(){
-  openModal('Novo avaliador','Digite o nome completo do avaliador que será cadastrado.','Ex.: Rodrigo Silva',async function(nome){
-    if(!avaliadores.some(function(a){return a.toLowerCase()===nome.toLowerCase();})){
-      avaliadores.push(nome); renderCargoAvaliadorSelects();
-      document.getElementById('fAvaliador').value=nome; toast('Avaliador cadastrado!','✓');
-      await saveAllToCloud();
-    } else {document.getElementById('fAvaliador').value=nome; toast('Avaliador já existia','ℹ️');}
+  openModal('Novo avaliador','Digite o nome completo do avaliador.','Ex.: Rodrigo Silva',async function(nome){
+    if(!avaliadores.some(function(a){return a.toLowerCase()===nome.toLowerCase();})){avaliadores.push(nome);renderCargoAvaliadorSelects();document.getElementById('fAvaliador').value=nome;toast('Avaliador cadastrado!','✓');await saveAllToCloud();}
+    else{document.getElementById('fAvaliador').value=nome;toast('Avaliador já existia','ℹ️');}
   });
 }
-
 function addCargo(){
-  openModal('Novo cargo','Digite o nome do cargo/função que será cadastrado.','Ex.: Supervisor de Operações',async function(nome){
-    if(!cargos.some(function(c){return c.toLowerCase()===nome.toLowerCase();})){
-      cargos.push(nome); renderCargoAvaliadorSelects();
-      document.getElementById('fSetor').value=nome; toast('Cargo cadastrado!','✓');
-      await saveAllToCloud();
-    } else {document.getElementById('fSetor').value=nome; toast('Cargo já existia','ℹ️');}
+  openModal('Novo cargo','Digite o nome do cargo/função.','Ex.: Supervisor',async function(nome){
+    if(!cargos.some(function(c){return c.toLowerCase()===nome.toLowerCase();})){cargos.push(nome);renderCargoAvaliadorSelects();document.getElementById('fSetor').value=nome;toast('Cargo cadastrado!','✓');await saveAllToCloud();}
+    else{document.getElementById('fSetor').value=nome;toast('Cargo já existia','ℹ️');}
   });
 }
-
 function setupTabs(){
   document.querySelectorAll('.fb-tab').forEach(function(t){
     t.addEventListener('click',function(){
@@ -1012,15 +721,10 @@ function setupTabs(){
     });
   });
 }
-
 async function init(){
-  appModeCleanup();
-  setupVoltarBlog();
   document.getElementById('fData').value=new Date().toISOString().slice(0,10);
-  renderQuestionsForm(); setupTabs();
-  await loadData();
-  renderAll();
-
+  renderQuestionsForm();setupTabs();
+  await loadData();renderAll();
   document.getElementById('btnSalvarFeedback').addEventListener('click',salvarFeedback);
   document.getElementById('btnAddColab').addEventListener('click',addColaborador);
   document.getElementById('novoColabInput').addEventListener('keydown',function(e){if(e.key==='Enter')addColaborador();});
@@ -1030,21 +734,12 @@ async function init(){
   document.getElementById('btnAddCargoInline').addEventListener('click',addCargo);
   document.getElementById('btnRefresh').addEventListener('click',refreshFromCloud);
   document.getElementById('btnSalvarCiclo').addEventListener('click',async function(){
-    const v=parseInt(document.getElementById('cicloDias').value,10);
-    if(!v||v<1){toast('Número inválido','⚠️',true); return;}
-    cicloDias=v; renderAvisos(); toast('Ciclo atualizado!','✓');
-    await saveAllToCloud();
+    var v=parseInt(document.getElementById('cicloDias').value,10);
+    if(!v||v<1){toast('Número inválido','⚠️',true);return;}
+    cicloDias=v;renderAvisos();toast('Ciclo atualizado!','✓');await saveAllToCloud();
   });
-  document.getElementById('btnLimparFiltro').addEventListener('click',function(){document.getElementById('filtroColab').value=''; renderHistorico();});
-
-  if(apiConfigured){
-    setInterval(async function(){
-      await loadData(true);
-      renderAll();
-    }, 30000);
-  }
-
-  [500, 1500, 3000].forEach(function(ms){setTimeout(appModeCleanup, ms);});
+  document.getElementById('btnLimparFiltro').addEventListener('click',function(){document.getElementById('filtroColab').value='';renderHistorico();});
+  if(apiConfigured){setInterval(async function(){await loadData(true);renderAll();},30000);}
 }
 init();
 })();
